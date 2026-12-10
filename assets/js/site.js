@@ -159,6 +159,7 @@
     var order = [
       ["faculty", "Faculty"],
       ["phd", "PhD Students"],
+      ["undergrad", "Undergraduate Students"],
       ["alumni", "Alumni"]
     ];
 

@@ -21,6 +21,9 @@ window.SiteData = {
     },
     {
       text: "**Wafer-scale Integration and 3D-Integration** - Possible evolutionary directions for future chips."
+    },
+    {
+      text: "**Next-Generation Switching Chips** - Chiplet-based or even Wafer-scale switching chip microarchitecture, especially about the organization of switching fabric and traffic & buffer management within the switching chip."
     }
   ],
   highlights: [
@@ -69,6 +72,12 @@ window.SiteData = {
         role: "PhD Student(2023-)",
         url: "https://wg-xu.github.io/",
         photo: "./assets/images/Xu_Wang.jpg"
+      }
+    ],
+    undergrad: [
+      {
+        name: "Yueyang Yu",
+        role: "Undergraduate Student(2023-)",
       }
     ],
     alumni: [
