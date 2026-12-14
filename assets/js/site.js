@@ -355,7 +355,7 @@
     var card = document.createElement("article");
     card.className = "article-entry";
 
-    var articleUrl = article.htmlPath || article.path || "#";
+    var articleUrl = article.enPath || article.cnPath || article.htmlPath || article.path || "#";
 
     var title = document.createElement("h2");
     var indexLabel = document.createElement("span");
@@ -374,12 +374,36 @@
     meta.textContent = article.summary || "";
     card.appendChild(meta);
 
-    var rawLink = document.createElement("a");
-    rawLink.className = "article-raw-link";
-    rawLink.href = articleUrl;
-    rawLink.textContent = "Read article";
-    card.appendChild(rawLink);
+    var actions = document.createElement("div");
+    actions.className = "article-actions";
 
+    if (isClickableUrl(article.enPath) || isClickableUrl(article.cnPath)) {
+      if (isClickableUrl(article.enPath)) {
+        var enBtn = document.createElement("a");
+        enBtn.className = "article-btn";
+        enBtn.href = article.enPath.trim();
+        enBtn.textContent = "English";
+        enBtn.setAttribute("lang", "en");
+        actions.appendChild(enBtn);
+      }
+
+      if (isClickableUrl(article.cnPath)) {
+        var cnBtn = document.createElement("a");
+        cnBtn.className = "article-btn";
+        cnBtn.href = article.cnPath.trim();
+        cnBtn.textContent = "中文";
+        cnBtn.setAttribute("lang", "zh-CN");
+        actions.appendChild(cnBtn);
+      }
+    } else {
+      var rawLink = document.createElement("a");
+      rawLink.className = "article-btn";
+      rawLink.href = articleUrl;
+      rawLink.textContent = "Read article";
+      actions.appendChild(rawLink);
+    }
+
+    card.appendChild(actions);
     container.appendChild(card);
   }
 

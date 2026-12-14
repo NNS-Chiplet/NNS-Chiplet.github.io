@@ -118,13 +118,23 @@ window.SiteData = {
     "chiplet": [
       {
         title: "Chiplet: Scaling Beyond Monolithic Chips",
-        htmlPath: "./Articles/why-chiplets-emerged.html",
-        summary: "Why AI-era demand outpaces monolithic scaling, and how chiplet extend system-level growth."
+        enPath: "./Articles/chiplet/why-chiplets-emerged.html",
+        cnPath: "./Articles/chiplet/why-chiplets-emerged-cn.html",
+        summary: "Why AI-era demand outpaces monolithic scaling, and how chiplets extend system-level growth."
       },
       {
         title: "Chiplet Technology and Interconnection",
-        htmlPath: "./Articles/chiplet-and-interconnection.html",
+        enPath: "./Articles/chiplet/chiplet-and-interconnection.html",
+        cnPath: "./Articles/chiplet/chiplet-and-interconnection-cn.html",
         summary: "A concise overview of chiplet technology, covering definitions, system overview, and interconnect technologies."
+      },
+    ],
+    "for_learning": [
+      {
+        title: "Understanding AXI: From a Single Handshake to NoC",
+        enPath: "./Articles/for_learning/AXI-en.html",
+        cnPath: "./Articles/for_learning/AXI.html",
+        summary: "An interactive primer on AXI4, covering its five channels, handshake and backpressure, bursts, DMA workflows, coherency, NoC ordering, and throughput."
       },
     ],
   }

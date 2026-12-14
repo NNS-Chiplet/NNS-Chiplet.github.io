@@ -434,7 +434,19 @@ a:hover {
 /* Articles page */
 .article-stack {
   display: grid;
-  gap: 24px;
+  gap: 32px;
+}
+
+.article-group {
+  display: grid;
+  gap: 16px;
+}
+
+.article-group > h2 {
+  margin-bottom: 4px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+  font-size: 1.5rem;
 }
 
 .article-entry {
@@ -447,6 +459,7 @@ a:hover {
 
 .article-entry h2 {
   margin-bottom: 6px;
+  font-size: 1.25rem;
 }
 
 .article-entry h2 a {
@@ -454,8 +467,35 @@ a:hover {
 }
 
 .article-meta {
-  margin: 0 0 10px;
+  margin: 0 0 12px;
   color: var(--muted);
+}
+
+.article-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.article-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 14px;
+  border: 1.5px solid var(--accent);
+  border-radius: 999px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--accent);
+  background: #fff;
+  text-decoration: none;
+  transition: background 0.15s, color 0.15s;
+}
+
+.article-btn:hover {
+  background: var(--accent);
+  color: #fff;
+  text-decoration: none;
 }
 
 .article-raw-link {

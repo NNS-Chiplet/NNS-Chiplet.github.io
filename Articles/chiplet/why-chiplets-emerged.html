@@ -97,22 +97,58 @@
         font-weight: 700;
         margin-bottom: 0.2rem;
       }
+      .article-topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 1.2rem;
+      }
       .jump-button {
         display: inline-flex;
         align-items: center;
         gap: 0.4rem;
-        margin-bottom: 1rem;
-        padding: 0.45rem 0.8rem;
+        padding: 0.45rem 0.85rem;
         border: 1px solid var(--line);
         border-radius: 999px;
         background: #fff;
         color: var(--accent);
         font-size: 0.92rem;
         font-weight: 700;
+        text-decoration: none;
       }
       .jump-button:hover {
         text-decoration: none;
         background: #f9f4ef;
+      }
+      .lang-switch {
+        display: inline-flex;
+        align-items: center;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: #fff;
+        padding: 2px;
+        gap: 2px;
+      }
+      .lang-switch a,
+      .lang-switch span {
+        padding: 0.3rem 0.75rem;
+        border-radius: 999px;
+        font-size: 0.86rem;
+        font-weight: 700;
+        text-decoration: none;
+      }
+      .lang-switch a {
+        color: var(--muted);
+      }
+      .lang-switch a:hover {
+        color: var(--accent);
+        background: #f9f4ef;
+      }
+      .lang-switch .active {
+        background: var(--accent);
+        color: #fff;
       }
       .signature {
         color: var(--muted);
@@ -128,7 +164,13 @@
   </head>
   <body>
     <main>
-      <a class="jump-button" href="../articles.html">← Back to Articles</a>
+      <div class="article-topbar">
+        <a class="jump-button" href="../../articles.html">← Back to Articles</a>
+        <nav class="lang-switch" aria-label="Language switcher">
+          <span class="active" aria-current="page">English</span>
+          <a href="./why-chiplets-emerged-cn.html" lang="zh-CN">中文</a>
+        </nav>
+      </div>
       <div class="eyebrow">Knowledge Note</div>
       <h1>Chiplet: Scaling Beyond Monolithic Chips</h1>
       <p class="lead">The AI era has made one trend unmistakable: system-level demand is scaling faster than monolithic silicon can economically and physically sustain. Chiplets emerged as an engineering response to that widening gap.</p>

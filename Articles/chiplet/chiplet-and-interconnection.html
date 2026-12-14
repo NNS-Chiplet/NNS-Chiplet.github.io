@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>An Overview of Chiplet Technology</title>
     <meta name="description" content="A deep dive into chiplet technology, covering definitions, system overview, and interconnect technologies." />
-    <link rel="stylesheet" href="../assets/css/style.css" />
+    <link rel="stylesheet" href="../../assets/css/style.css" />
     <style>
       :root {
         --bg: #f6f2ea;
@@ -104,6 +104,59 @@
         font-weight: 700;
         margin-bottom: 0.2rem;
       }
+      .article-topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 1.2rem;
+      }
+      .jump-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.45rem 0.85rem;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: #fff;
+        color: var(--accent);
+        font-size: 0.92rem;
+        font-weight: 700;
+        text-decoration: none;
+      }
+      .jump-button:hover {
+        text-decoration: none;
+        background: #f9f4ef;
+      }
+      .lang-switch {
+        display: inline-flex;
+        align-items: center;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: #fff;
+        padding: 2px;
+        gap: 2px;
+      }
+      .lang-switch a,
+      .lang-switch span {
+        padding: 0.3rem 0.75rem;
+        border-radius: 999px;
+        font-size: 0.86rem;
+        font-weight: 700;
+        text-decoration: none;
+      }
+      .lang-switch a {
+        color: var(--muted);
+      }
+      .lang-switch a:hover {
+        color: var(--accent);
+        background: #f9f4ef;
+      }
+      .lang-switch .active {
+        background: var(--accent);
+        color: #fff;
+      }
       .signature {
         color: var(--muted);
         text-align: right;
@@ -117,7 +170,13 @@
   </head>
   <body>
     <main>
-      <a class="jump-button" href="../articles.html">← Back to Articles</a>
+      <div class="article-topbar">
+        <a class="jump-button" href="../../articles.html">← Back to Articles</a>
+        <nav class="lang-switch" aria-label="Language switcher">
+          <span class="active" aria-current="page">English</span>
+          <a href="./chiplet-and-interconnection-cn.html" lang="zh-CN">中文</a>
+        </nav>
+      </div>
       <p class="eyebrow">TECHNOLOGY DEEP DIVE</p>
       <h1>Chiplet Technology and Interconnection</h1>
       <p class="lead">This article provides a concise overview of chiplet technology, with particular emphasis on the interconnect and packaging choices that make chiplet systems practical.</p>

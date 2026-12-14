@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Understanding AXI · From a Single Handshake to Networks-on-Chip</title>
+<style>
+:root {
+  --bg: #f6f2ea;
+  --paper: #fffdf8;
+  --ink: #1f2328;
+  --muted: #5f6672;
+  --line: #d9d2c6;
+  --accent: #8d2646;
+  --accent-soft: #f9f4ef;
+  --accent-tint: #f5e6eb;
+  --ok-ink: #1f624e;
+  --ok-bg: #e6f4ee;
+  --wait-ink: #9a4a16;
+  --wait-bg: #fcefe0;
+  --shadow: 0 12px 32px rgba(31, 35, 40, 0.08);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  color: var(--ink);
+  background: linear-gradient(180deg, #f7f4ee 0%, #f3ede3 100%);
+  line-height: 1.75;
+}
+main {
+  width: min(1120px, calc(100vw - 32px));
+  margin: 28px auto;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+  padding: 32px 30px 40px;
+}
+.article-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 1.4rem;
+}
+.jump-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--accent);
+  font-size: 0.92rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+.jump-button:hover {
+  text-decoration: none;
+  background: var(--accent-soft);
+}
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  padding: 2px;
+  gap: 2px;
+}
+.lang-switch a,
+.lang-switch span {
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+.lang-switch a { color: var(--muted); }
+.lang-switch a:hover { color: var(--accent); background: var(--accent-soft); }
+.lang-switch .active { background: var(--accent); color: #fff; }
+.article-layout {
+  display: grid;
+  grid-template-columns: 205px minmax(0, 1fr);
+  gap: 36px;
+  align-items: start;
+}
+nav.toc {
+  position: sticky;
+  top: 24px;
+  font-size: 0.9rem;
+  max-height: calc(100vh - 48px);
+  overflow: auto;
+}
+nav.toc strong {
+  display: block;
+  font-size: 1rem;
+  color: var(--ink);
+  margin: 0 0 12px 12px;
+}
+a { color: var(--accent); text-underline-offset: 4px; }
+nav.toc a {
+  display: block;
+  color: var(--muted);
+  text-decoration: none;
+  padding: 6px 12px;
+  border-left: 2px solid var(--line);
+  border-radius: 0 6px 6px 0;
+}
+nav.toc a.active,
+nav.toc a:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+article { min-width: 0; }
+section {
+  padding: 32px 0 28px;
+  border-bottom: 1px solid var(--line);
+  scroll-margin-top: 16px;
+}
+section:first-of-type { padding-top: 0; }
+section#refs { border-bottom: 0; padding-bottom: 12px; }
+.eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--accent);
+  font-size: 0.82rem;
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+}
+h1, h2, h3 {
+  font-family: "Times New Roman", Georgia, serif;
+  line-height: 1.25;
+  margin: 0 0 14px;
+}
+h1 { margin-top: 0; font-size: clamp(2rem, 4vw, 2.9rem); }
+h2 { font-size: 1.48rem; }
+h3 { font-size: 1.18rem; margin-top: 1.6rem; }
+p, li { font-size: 1.02rem; }
+p { margin: 12px 0; }
+b, output { color: var(--accent); font-weight: 700; }
+code, .mono, .signal, output { font: 500 0.92em/1.6 "IBM Plex Mono", Consolas, monospace; }
+code { background: var(--accent-soft); border: 1px solid #eadfd4; padding: 1px 6px; border-radius: 4px; overflow-wrap: anywhere; }
+.lead { font-size: 1.08rem; color: var(--muted); max-width: 72ch; }
+.small, figcaption { font-size: 0.92rem; color: var(--muted); }
+figure {
+  margin: 1.4rem 0;
+  padding: 18px 20px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+figcaption { margin-top: 0.85rem; }
+.flex { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.spread { justify-content: space-between; }
+button, select {
+  background: #fff;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  padding: 6px 13px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+  font-size: 0.86rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+select { border-radius: 8px; padding: 5px 10px; }
+button:hover, select:hover { border-color: var(--accent); color: var(--accent); }
+button[aria-pressed=true] { background: var(--accent); color: #fff; border-color: var(--accent); }
+button:disabled { opacity: 0.45; cursor: default; }
+.bus { display: grid; grid-template-columns: 22% 1fr 22%; text-align: center; align-items: stretch; margin: 20px 0 14px; }
+.end { background: var(--ink); color: #fff; display: grid; align-content: center; border-radius: 10px; font-weight: 700; padding: 8px 6px; }
+.end small { font-weight: 400; color: #dcd6cc; }
+.lane { position: relative; margin: 8px 0 14px; font-size: 0.9rem; color: var(--accent); border-bottom: 2px solid; padding-bottom: 2px; }
+.lane:after { content: ''; position: absolute; bottom: -6px; right: 0; border: 5px solid transparent; border-left: 9px solid; border-right: 0; }
+.lane.back { color: var(--wait-ink); }
+.lane.back:after { left: 0; right: auto; border-right: 9px solid; border-left: 0; }
+.lane i { position: absolute; bottom: -5px; height: 8px; width: 9%; background: currentColor; border-radius: 1px; }
+.note {
+  margin: 1.2rem 0;
+  padding: 0.9rem 1.1rem;
+  border-left: 4px solid var(--accent);
+  background: var(--accent-soft);
+  border-radius: 8px;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.95rem;
+  line-height: 1.65;
+  margin: 1.3rem 0;
+  border: 1px solid var(--line);
+}
+td, th { border: 1px solid var(--line); padding: 10px 12px; text-align: left; vertical-align: top; }
+th { background: var(--accent-soft); }
+td:first-child { font-weight: 600; }
+.scroll { overflow: auto; }
+.signal { display: grid; grid-template-columns: 84px repeat(8, 1fr); min-width: 500px; font-size: 0.9rem; text-align: center; align-items: center; margin: 16px 0 6px; }
+.signal > * { padding: 7px 0; border-right: 1px solid var(--line); }
+.signal strong { text-align: left; border: 0; }
+.signal button { border: 1px solid var(--line); border-radius: 6px; margin: 2px; padding: 4px 0; }
+.ok { color: var(--ok-ink); background: var(--ok-bg); }
+.wait { color: var(--wait-ink); background: var(--wait-bg); }
+.track { display: flex; gap: 4px; margin: 14px 0; }
+.track span { flex: 1; padding: 8px 0; text-align: center; border-radius: 6px; font-size: 0.9rem; }
+.path { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin: 16px 0; font-size: 0.92rem; text-align: center; }
+.path span { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 10px 4px; flex: 1; }
+.path .on { background: var(--accent-tint); border-color: var(--accent); color: var(--accent); font-weight: 700; }
+label { font-size: 0.92rem; }
+input { accent-color: var(--accent); width: 100%; margin: 8px 0 16px; }
+.bar { background: #ebe4db; height: 18px; border-radius: 999px; overflow: hidden; margin: 10px 0; }
+.bar div { background: var(--accent); height: 100%; }
+.eq { font: 15.5px/1.8 "IBM Plex Mono", Consolas, monospace; overflow-wrap: anywhere; color: var(--accent); }
+summary { cursor: pointer; color: var(--accent); font-weight: 700; }
+details { margin: 16px 0; }
+li { margin: 6px 0; }
+.rule { border: 0; border-top: 1px solid var(--line); margin: 1.6rem 0 1.2rem; }
+.signature { color: var(--muted); text-align: right; margin: 6px 0; font-size: 0.96rem; }
+@media (max-width: 850px) {
+  main { padding: 20px 16px 28px; margin: 16px auto; }
+  .article-layout { display: block; }
+  nav.toc {
+    position: sticky;
+    top: 0;
+    padding: 8px 0;
+    margin-bottom: 16px;
+    background: var(--paper);
+    z-index: 2;
+    display: flex;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--line);
+  }
+  nav.toc strong { display: none; }
+  nav.toc a { border-left: 0; border-bottom: 2px solid transparent; border-radius: 0; }
+  section { scroll-margin-top: 56px; padding: 24px 0; }
+  figure { padding: 14px; }
+  td, th { padding: 8px 6px; }
+  .lane, .end { font-size: 0.84rem; }
+  .path { font-size: 0.8rem; gap: 3px; }
+  .path span { padding: 8px 2px; }
+}
+@media print {
+  body { background: #fff; }
+  main { width: 100%; margin: 0; border: 0; box-shadow: none; padding: 0; }
+  nav.toc, button, .article-topbar { display: none; }
+  .article-layout { display: block; }
+  section { padding: 18px 0; }
+  figure, tr, h2, h3 { break-inside: avoid; }
+  h2, h3 { break-after: avoid; }
+  .scroll { overflow: visible; }
+  body { font-size: 11pt; print-color-adjust: exact; }
+  details > * { display: block; }
+}
+</style>
+<main>
+<div class="article-topbar">
+  <a class="jump-button" href="../../articles.html">← Back to Articles</a>
+  <div class="lang-switch" role="group" aria-label="Language switcher">
+    <span class="active" aria-current="page">English</span>
+    <a href="./AXI.html" lang="zh-CN">中文</a>
+  </div>
+</div>
+<div class="article-layout">
+<nav class="toc" aria-label="Sections"><strong>AXI Primer</strong>
+<a href="#start">Five Channels</a><a href="#timing">Handshake &amp; Backpressure</a><a href="#burst">Bursts &amp; Boundaries</a><a href="#dma">Driver to NIC</a><a href="#system">Addresses &amp; Memory</a><a href="#protocols">Choosing a Protocol</a><a href="#noc">NoC &amp; Ordering</a><a href="#bw">Concurrency &amp; Bandwidth</a><a href="#refs">References</a></nav>
+<article>
+<section id="start">
+<div class="eyebrow">Learning Note</div>
+<h1>Understanding AXI</h1>
+<p class="lead">When a DMA engine reads 64 bytes from memory, why does it send the address only once, yet receive data four times?</p>
+<p>AXI (Advanced eXtensible Interface) is an on-chip interface protocol in Arm's AMBA family. It defines how a manager (initiator) describes an operation, how a subordinate (target) responds, and when both sides agree that a handoff has completed. This primer focuses on the <strong>AXI4 memory-mapped interface</strong>.</p>
+<figure>
+<div class="flex spread"><strong>128-bit data bus · 64 B transaction</strong><div class="flex"><button id="read" aria-pressed="true">Read</button><button id="write" aria-pressed="false">Write</button></div></div>
+<div class="bus"><div class="end">DMA<small>Manager</small></div><div id="lanes"><div class="lane">AR · Start Address × 1</div><div class="lane back">R · 16 B × 4</div></div><div class="end">Memory Ctrl<small>Subordinate</small></div></div>
+<div id="explain" aria-live="polite">The DMA issues one read address. The memory controller returns 16 B per beat and asserts RLAST on the fourth beat.</div>
+<figcaption>Arrows show payload direction. Each channel also carries a reverse READY signal. Short bars on a lane indicate transfer counts, not exact timestamps.</figcaption>
+</figure>
+<p>AXI organizes handoffs into four layers:</p>
+<ul>
+<li><b>Transfer</b>: one handshake on any channel.</li>
+<li><b>Beat</b>: one data transfer on the R or W channel.</li>
+<li><b>Burst</b>: a sequence of data beats described by one address request.</li>
+<li><b>Transaction</b>: the complete operation—address, all data beats, and response.</li>
+</ul>
+<table><thead><tr><th>Channel</th><th>Payload Direction</th><th>What the Receiver Learns</th></tr></thead><tbody>
+<tr><td>AR · Read Address</td><td>DMA → Memory</td><td>Start address, burst length, request ID</td></tr>
+<tr><td>R · Read Data</td><td>Memory → DMA</td><td>Data per beat, RRESP status, RID, whether it is the final beat (RLAST)</td></tr>
+<tr><td>AW · Write Address</td><td>DMA → Memory</td><td>Destination address, burst length, request ID</td></tr>
+<tr><td>W · Write Data</td><td>DMA → Memory</td><td>Write data, byte-enable strobe WSTRB, final beat flag WLAST</td></tr>
+<tr><td>B · Write Response</td><td>Memory → DMA</td><td>Outcome of the entire write (BRESP) and matching BID</td></tr></tbody></table>
+<p><strong>All five channels handshake independently, with one ordering rule:</strong> <code>AW</code> and <code>W</code> may arrive in the same cycle (or <code>W</code> first), but the subordinate may assert <code>BVALID</code> only after receiving both the write address and the final write beat (<code>WLAST</code>).</p>
+<details><summary>How do you tell whether an access succeeded?</summary><p>Responses are <code>OKAY</code> (success), <code>SLVERR</code> (subordinate error), <code>DECERR</code> (decode/routing error), and <code>EXOKAY</code> (successful exclusive access). Reads carry <code>RRESP</code> on every beat; writes return one <code>BRESP</code> on the B channel. Write visibility also depends on memory attributes and buffering rules.</p></details>
+</section>
+<section id="timing"><h2>Handshake and Backpressure</h2>
+<p>Focus on the R channel: the memory controller asserts <code>RVALID</code> when data is ready, and the DMA asserts <code>RREADY</code> when it can accept data. <strong>A handoff occurs only on a rising clock edge where both are 1.</strong></p>
+<figure><div class="flex spread"><strong>Click 0 or 1 in the RREADY row</strong><div class="flex"><button id="clear">Always ready</button><button id="reset">Reset example</button></div></div>
+<div class="scroll"><div class="signal" id="wave"></div></div>
+<div id="result" aria-live="polite"></div><figcaption>Each column is sampled on a rising clock edge. Green = handoff; orange = stalled (assumes the sender already has all four beats ready).</figcaption></figure>
+<div class="note">
+<p><strong>Two handshake rules:</strong></p>
+<ul>
+<li><strong>Hold once valid:</strong> after asserting <code>VALID</code>, the sender must keep <code>VALID</code> and its payload (including <code>RLAST</code>) stable until handshake completion. Deasserting <code>READY</code> is called <b>backpressure</b>.</li>
+<li><strong>No cyclic waiting:</strong> the sender must never wait for <code>READY</code> before asserting <code>VALID</code>, or both sides can deadlock. When both stay high, one beat transfers every cycle.</li>
+</ul>
+</div>
+</section>
+<section id="burst"><h2>How Does One Address Describe an Entire Block?</h2>
+<p>Back to the 64 B read: start address <code>0x1000</code> on a 128-bit bus—full-width, aligned, incrementing.</p>
+<figure><div class="mono">ARADDR = 0x1000 &nbsp; ARLEN = 3 &nbsp; ARSIZE = 4 &nbsp; ARBURST = INCR</div>
+<div class="track"><span class="ok">D0<br>0x1000</span><span class="ok">D1<br>0x1010</span><span class="ok">D2<br>0x1020</span><span class="ok">D3<br>0x1030</span></div>
+<div class="eq">(3 + 1) × 2⁴ B = 4 × 16 B = 64 B</div><figcaption><code>ARLEN</code> = beats − 1; <code>ARSIZE</code> = log₂(bytes per beat). Each box shows that beat's start address.</figcaption></figure>
+<ul>
+<li><code>INCR</code>: increments the address each beat—standard for contiguous memory buffers.</li>
+<li><code>FIXED</code>: reuses the same address every beat—ideal for FIFO ports.</li>
+<li><code>WRAP</code>: wraps within an aligned block—used for critical-word-first cache-line fills.</li>
+</ul>
+<h3>What Happens Across a 4 KiB Boundary?</h3>
+<p>An AXI4 INCR burst supports up to 256 beats, and no single burst may cross a 4 KiB address boundary. Try moving the start address of the 1 KiB block below (16 B per beat, at most 64 beats per burst).</p>
+<figure><label for="offset">Start address &nbsp;<output id="addr"></output></label><input id="offset" type="range" min="3072" max="4096" step="16" value="3840">
+<div id="split" class="track"></div><div id="ranges" aria-live="polite"></div><figcaption>Segment widths are proportional to byte counts. Drag to either extreme and the entire block fits within a single 4 KiB region.</figcaption></figure>
+<p>Writes can even target individual bytes. A 32-bit write data bus has four byte lanes; <code>WSTRB = 0011</code> updates only the lower two bytes. Narrow transfers, unaligned accesses, and partial writes all affect which byte lanes are active.</p></section>
+<section id="dma"><h2>From a Driver Call to a Packet on the Wire</h2>
+<p>Suppose an application sends a network packet. The driver places a task into a queue, the DMA fetches the payload from memory, and streams it to the Ethernet MAC. Along the way, <b>the same DMA switches roles</b>: it acts as a subordinate when configured by the CPU, and as a manager when reading memory.</p>
+<figure>
+<div class="flex spread"><strong id="stage"></strong><div class="flex"><button id="prev">Previous</button><button id="next">Next</button></div></div>
+<div class="path" id="route"><span>CPU</span><span>Memory</span><span>DMA</span><span>MAC</span><span>NIC Port</span></div>
+<div class="eq" id="direction"></div><p id="desc" aria-live="polite"></p>
+<figcaption>Highlighted blocks participate in the current step; arrows show information flow. This example uses a descriptor ring and omits concurrent tasks.</figcaption></figure>
+<h3>How Does Software Kick Off Hardware?</h3>
+<p>Memory-mapped I/O (MMIO) assigns addresses to device registers. For a simple copy engine, the driver writes the source address, destination address, and length, then sets a START bit. The register interface receives the write transactions, and the hardware state machine begins issuing memory accesses.</p>
+<p>For high-rate packet transmission, the driver prepares batches of work in advance. It writes each buffer's DMA address, length, and flags into a <b>descriptor</b>, then advances the queue tail pointer or rings a doorbell. Scatter-Gather lets a single packet span multiple discontiguous buffers. The DMA gathers data according to the descriptors and writes back completion status; the driver either polls the completion queue or waits for an interrupt.</p>
+<h3>How Many Transactions for One Copy?</h3>
+<p>Consider copying 4 KiB from one aligned memory region to another over a 256-bit bus with 16-beat bursts (32 B per beat). Each burst moves 512 B, requiring 8 read bursts from the source and 8 write bursts to the destination.</p>
+<table><tr><th>Datapath</th><th>Address Handshakes</th><th>Data Handshakes</th><th>Separate Response Handshakes</th></tr><tr><td>Read</td><td>AR × 8</td><td>R × 128</td><td>Status carried on R</td></tr><tr><td>Write</td><td>AW × 8</td><td>W × 128</td><td>B × 8</td></tr></table>
+<p class="small">Counts payload transfers only. Descriptor fetches, status write-backs, and MMIO register accesses add extra traffic. Because channels overlap in time, summing handshakes does not directly equal cycle count.</p>
+<h3>Burst End vs. Packet End</h3>
+<p>An MM2S engine reads memory and emits AXI4-Stream; an S2MM engine writes incoming stream data to memory. Stream links handshake via <code>TVALID</code> / <code>TREADY</code>, carry data on <code>TDATA</code>, and optionally pass metadata (such as port IDs) on <code>TUSER</code>.</p>
+<figure><strong>A 100 B packet · 256-bit stream interface</strong>
+<div class="track"><span class="ok">32 B</span><span class="ok">32 B</span><span class="ok">32 B</span><span class="wait">4 B valid</span></div>
+<div class="mono">Final beat &nbsp; TLAST = 1 &nbsp; TKEEP = 0x0000000F</div><figcaption>Every beat occupies the full bus width. Assuming the final 4 valid bytes sit in the lowest lanes, the remaining 28 byte lanes are unused.</figcaption></figure>
+<p>If this 100 B packet starts at <code>0x0FC0</code>, its first 64 B and remaining 36 B cross a 4 KiB boundary: the DMA issues at least two AXI read bursts (two <code>RLAST</code>s), yet outputs the complete packet with a single <code>TLAST</code>.</p>
+</section>
+<section id="system"><h2>Which Modules Does an Address Pass Through?</h2>
+<p>When a CPU executes <code>int x = array[i];</code>, the MMU translates the virtual address to a physical address via page tables, while the TLB caches recent translations. A local cache hit finishes inside the core; a miss on a 4 B load can trigger a 64 B cache-line fill, potentially accompanied by a dirty-line write-back or page-table walk.</p>
+<figure><strong>Two Accessors Sharing One Buffer</strong>
+<div class="path"><span>CPU Virtual Addr</span>→<span>MMU</span>→<span class="on">Physical Page P</span></div>
+<div class="path"><span>Device IOVA</span>→<span>IOMMU</span>→<span class="on">Physical Page P</span></div>
+<figcaption>Example with an IOMMU enabled. The driver obtains a device-usable address via the DMA mapping API; CPU pointers and device addresses can differ completely.</figcaption></figure>
+<h3>Same Physical Page—Why Can DMA Still Read Stale Data?</h3>
+<p>Suppose X starts at 0, and the CPU updates it to 1. The new value may still sit in a dirty cache line while DRAM holds 0. A non-coherent DMA reading directly from DRAM will see 0. The IOMMU only routes the DMA to the right physical page; cache coherency keeps copies consistent.</p>
+<p>Hardware-coherent interconnects can snoop CPU caches to supply the latest data. On non-coherent platforms, the driver uses DMA API synchronization calls whenever buffer ownership transfers. Even with coherent descriptor memory, drivers must still enforce ordering so that address and length fields are visible to the device before the valid bit or doorbell.</p>
+<h3>How Does the Interconnect Reach the Right Target?</h3>
+<table><tr><th>Example Address</th><th>Target</th><th>Downstream Action</th></tr>
+<tr><td>0x0000_0040</td><td>On-chip SRAM</td><td>Decoded to array row and byte enables; read/written beat by beat.</td></tr>
+<tr><td>0x1000_0000</td><td>UART</td><td>AXI-to-APB bridge drives Setup and Access phases and waits for PREADY.</td></tr>
+<tr><td>0x2000_000C</td><td>DMA Control Reg</td><td>Register file updates control bits; state machine starts running.</td></tr>
+<tr><td>0x8000_1000</td><td>DDR Controller</td><td>Mapped to channel, rank, bank, row, and column, then queued for scheduling.</td></tr></table>
+<p>When CPU and DMA both target DDR, the interconnect arbitrates first, and the memory controller schedules activate, read/write, and precharge commands according to row hits, bank availability, and DRAM timing. Internal execution may be reordered, provided external AXI response-ordering rules are honored. Cache-line size, AXI burst length, and DRAM burst length are independent parameters at each layer.</p>
+</section>
+<section id="protocols"><h2>Choosing an Interface Starts with What Both Ends Exchange</h2>
+<p>A single NIC block might use AXI4-Lite for register configuration, AXI4 for packet-buffer memory access, and AXI4-Stream to feed packet pipelines. Comparable interfaces exist across other on-chip ecosystems as well.</p>
+<table><tr><th>Use Case</th><th>AMBA Choice</th><th>Comparable Alternatives</th></tr>
+<tr><td>Register control</td><td>APB (simple two-phase access); AXI4-Lite (five channels, single-beat).</td><td>TileLink-UL, Wishbone</td></tr>
+<tr><td>Embedded memory access</td><td>AHB-Lite overlaps next address with current data; wait states stall the pipeline.</td><td>Pipelined Wishbone</td></tr>
+<tr><td>High-concurrency memory</td><td>AXI4 supports multiple outstanding requests with decoupled read/write paths.</td><td>TileLink-UH, Avalon-MM</td></tr>
+<tr><td>Streaming datapaths</td><td>AXI4-Stream transfers beat by beat and marks packet boundaries.</td><td>Avalon-ST</td></tr>
+<tr><td>Coherent shared caches</td><td>ACE, ACE-Lite, and CHI provide varying scopes of hardware coherency.</td><td>TileLink-C</td></tr></table>
+<p class="small">Grouped by primary role. Bridging between protocols also requires matching transaction sizes, ordering guarantees, error responses, and flow control.</p>
+<h3>Why Do Coherent Protocols Need Extra Message Channels?</h3>
+<p>If core 2 wants to modify data cached in core 1, the system must locate copies, invalidate them, and acknowledge completion. ACE extends AXI with AC, CR, and CD channels for snoop requests, responses, and data. ACE-Lite serves I/O devices that need to read up-to-date data from processor caches without holding their own coherent cache.</p>
+<p>In CHI, Request Nodes (RN) initiate accesses, Home Nodes (HN) coordinate coherency for an address range, and Subordinate Nodes (SN) serve downstream memory. Four channels—REQ, RSP, SNP, and DAT—carry requests, responses, snoops, and data. When analyzing a NoC, a single cache miss can fan out into messages across multiple nodes.</p>
+<details><summary>How do TileLink's five channels map to AXI's five channels?</summary><p>In TileLink-UL, channel A carries both read and write requests, and channel D returns acknowledgments and read data. Full TileLink-C adds B for reverse probes, C for releases and probe responses, and E for grant acknowledgments. TileLink organizes channels by message relationship, whereas AXI4 splits reads and writes into separate address and data channels—so bridging happens at the transaction layer.</p></details>
+</section>
+<section id="noc"><h2>How Do AXI Transactions Traverse a NoC?</h2>
+<figure><div class="path"><span>DMA</span>→<span>Source NI</span>→<span class="on">Mesh</span>→<span>Target NI</span>→<span>DDR Ctrl</span></div>
+<p><b>Request →</b> &nbsp;The source network interface (NI) translates the AR address to a destination coordinate and packetizes source ID, transaction ID, address, length, and attributes.</p>
+<p><b>Response ←</b> &nbsp;The target NI wraps R data and status into response packets. The source NI matches the original transaction and delivers beats to the DMA.</p>
+<figcaption>An AXI beat is the port handoff unit, a packet is a network message, and a flit is the network flow-control unit. Carrying 64 B of payload over 64-bit flits takes 8 data flits plus header and any padding.</figcaption></figure>
+<p>Writes may combine <code>AW</code> and <code>W</code> into one packet or send them separately. Because AXI4's W channel has no <code>WID</code>, write beats on an interface must follow <code>AW</code> order without interleaving bursts; if multi-path routing reorders packets, the NI must restore order at egress.</p>
+<h3>Which Transaction Can Be Delivered First?</h3>
+<p>A request that has been issued but not yet completed is an <b>outstanding transaction</b>. Suppose one initiator issues three single-beat reads—A, B, and C—that return to the source NI at cycles 100, 30, and 50. Switch the ID assignment below to inspect the state at cycle 60.</p>
+<figure><div class="flex"><button id="same" aria-pressed="true">Same ID</button><button id="diff" aria-pressed="false">Different IDs</button></div>
+<table><tr><th>Request</th><th>ARID</th><th>Arrives at NI</th><th>Status at Cycle 60</th></tr><tbody id="orders"></tbody></table>
+<div id="order" aria-live="polite"></div><figcaption>Assumes the NI can buffer responses, the DMA is always ready, and eligible responses are delivered immediately (ignoring extra NI pipeline delay).</figcaption></figure>
+<p><strong>Transaction IDs define ordering constraints.</strong> On a given interface, reads with the same ID must return in issue order, and write responses with the same ID must return in order. Different IDs may complete out of order. Reusing the same numeric ID for a read and a write does not create an ordering constraint between reads and writes.</p>
+<p>If both CPU and DMA use local ID 3, the interconnect can prepend a source prefix or maintain a remapping table. If one source reuses ID 3 across multiple targets, the NI can assign internal sequence numbers and hold early arrivals in a reorder buffer (ROB)—or restrict a given ID to one active target at a time at the cost of reduced concurrency.</p>
+<h3>Other Interconnect Responsibilities</h3>
+<table><tr><th>Mechanism</th><th>Concrete Design Question</th></tr>
+<tr><td>Arbitration &amp; QoS</td><td>When CPU and GPU contend for one egress port, arbitration can use round-robin, weights, or age. ARQOS/AWQOS carry priority hints; real bandwidth guarantees depend on the scheduler.</td></tr>
+<tr><td>Width Conversion</td><td>4 full-width beats on a 512-bit interface convert to 16 beats on a 128-bit interface, recomputing length, strobes, and LAST flags.</td></tr>
+<tr><td>Clock-Domain Crossing</td><td>Asynchronous FIFOs bridge clock domains while preserving cross-channel dependencies and clean reset behavior.</td></tr>
+<tr><td>Credit Flow Control</td><td>The NI bridges port handshakes into network buffers. Sending a flit consumes one credit; downstream frees return credits. To sustain 1 flit/cycle over an 8-cycle credit round trip, at least 8 credits are required.</td></tr></table>
+<h3>If Routing Is Deadlock-Free, Why Can the System Still Hang?</h3>
+<p>This is <b>protocol-level deadlock</b>: when requests and responses share finite buffers, requests fill the network and block responses from injecting; the memory controller's response queue then fills and stops accepting new requests, preventing buffered requests from draining. The dependency cycle spans both network and endpoints.</p>
+<p>Fixes include separate virtual networks (VNets) for requests and responses, dedicated egress space for responses, or pre-allocating completion buffers before issuing requests. Deadlock analysis must model endpoint queues, virtual channels, and arbitration together.</p>
+<details><summary>How do you derive network byte traffic from a memory request matrix?</summary>
+<p>Let Rᵢⱼ and Wᵢⱼ be the read and write transaction rates (transactions/s) from node i to node j. Let qᵣ and q𝓌 be the average forward-path bytes per read/write (including packet headers), and sᵣ and s𝓌 the corresponding return-path bytes. Assuming uniform averages across pairs and two-endpoint transactions:</p>
+<div class="eq">Tᵢⱼ = Rᵢⱼ qᵣ + Wᵢⱼ q𝓌 + Rⱼᵢ sᵣ + Wⱼᵢ s𝓌</div>
+<p>For example, 1 million reads/s from i to j with 16 B request packets and 80 B response packets (16 B header + 64 B data) produces 16 MB/s forward and 80 MB/s return traffic. Computing individual link loads further projects each node-pair flow onto links according to routing and load-balancing ratios.</p></details>
+</section>
+<section id="bw"><h2>How Many Outstanding Requests Saturate a Data Port?</h2>
+<p>Each read occupies one outstanding slot until its final beat is delivered. If a transaction takes 80 cycles and returns 8 beats, a single slot yields at most 8 beats every 80 cycles. Allowing multiple requests to overlap hides latency with useful data beats from other transactions.</p>
+<figure><div class="flex spread"><strong>Read data channel · 1 GHz</strong><button id="defaults">Reset defaults</button></div>
+<p><label for="count">Max outstanding N &nbsp;<output id="nOut"></output></label><input id="count" type="range" min="1" max="64" value="4">
+<label for="lat">Average latency T &nbsp;<output id="tOut"></output></label><input id="lat" type="range" min="32" max="256" step="8" value="80"></p>
+<div class="flex spread"><label>Data width <select id="width"><option>128</option><option selected>256</option><option>512</option></select> bit</label><label>Beats per burst <select id="length"><option>1</option><option>4</option><option selected>8</option><option>16</option><option>32</option></select></label></div>
+<hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
+<div class="flex spread"><b id="speed"></b><span id="util"></span></div><div class="bar"><div id="fill"></div></div><div id="meaning" aria-live="polite"></div>
+<figcaption>Ideal upper bound for a fixed average latency, assuming full-width beats, at most one beat per cycle, and zero command overhead. In practice, queuing makes T grow with concurrency.</figcaption></figure>
+<p>Let bus width be W bits, clock frequency f Hz, and burst length L beats. By Little's Law, average outstanding transactions equal completion rate times average latency. With at most N in flight, at most N/T transactions complete per cycle, each delivering L beats:</p>
+<div class="note"><div class="eq">BW ≤ (W × f / 8) × min(1, N × L / T)</div><div class="eq">N ≥ ⌈T / L⌉</div></div>
+<p>The second inequality gives the minimum concurrency needed to reach peak bandwidth. Raising N from the default 4 to 10 increases the bound from 12.8 GB/s to 32 GB/s; raising N further cannot exceed 32 B/cycle on the same port. Actual throughput also depends on memory service rate, network contention, and response ordering.</p>
+</section>
+<section id="refs"><h2>References</h2><p class="small">All text and interactive demos work offline. The links below point to protocol specifications, implementation guides, and kernel documentation.</p>
+<ul>
+<li>Arm · <a href="https://developer.arm.com/documentation/102202/latest/" target="_blank" rel="noopener">Introduction to AMBA AXI</a> — channels and timing fundamentals.</li>
+<li>Arm · <a href="https://developer.arm.com/documentation/ihi0022/h/" target="_blank" rel="noopener">AMBA AXI and ACE Protocol Specification, Issue H</a> — burst, dependency, and ordering rules for AXI4.</li>
+<li>Arm · <a href="https://www.arm.com/architecture/system-architectures/amba/amba-specifications" target="_blank" rel="noopener">AMBA Specifications</a> — APB, AHB, AXI-Stream, and CHI.</li>
+<li>AMD · <a href="https://docs.amd.com/r/en-US/pg021_axi_dma/Scatter/Gather-Mode" target="_blank" rel="noopener">AXI DMA PG021</a> — descriptors, MM2S, and S2MM.</li>
+<li>AMD · <a href="https://docs.amd.com/r/en-US/pg247-smartconnect/Width-Conversion" target="_blank" rel="noopener">SmartConnect PG247</a> &amp; <a href="https://docs.amd.com/r/en-US/ug1085-zynq-ultrascale-trm/DDR-Subsystem-Overview" target="_blank" rel="noopener">DDR Subsystem</a> — interconnect and memory controller implementations.</li>
+<li>Linux Kernel · <a href="https://docs.kernel.org/core-api/dma-api-howto.html" target="_blank" rel="noopener">DMA mapping guide</a> — address mapping, synchronization, and memory ordering.</li>
+<li>OpenTitan · <a href="https://opentitan.org/book/hw/ip/tlul/index.html" target="_blank" rel="noopener">TileLink-UL Bus</a> — request/response channel implementation.</li>
+</ul></section>
+<hr class="rule" />
+<p class="signature">Draft written by ChatGPT 5.3 Astra (2026/12/14)</p>
+<p class="signature">Polished and formatted by Gemini 4 Neon (2026/12/14)</p>
+<p class="signature">Last updated at 2026/12/14</p>
+</article>
+</div>
+</main>
+<script>
+const el = id => document.getElementById(id)
+function switchPair(first, second, render){
+  function choose(left){
+    el(first).setAttribute('aria-pressed',left)
+    el(second).setAttribute('aria-pressed',!left)
+    render(left)
+  }
+  el(first).onclick=()=>choose(true)
+  el(second).onclick=()=>choose(false)
+  choose(true)
+}
+switchPair('read','write',reading=>{
+  const lanes=reading ? [['AR · Read Addr',1,false],['R · 16 B',4,true]] :
+    [['AW · Write Addr',1,false],['W · 16 B',4,false],['B · Write Resp',1,true]]
+  el('lanes').innerHTML=lanes.map(([title,count,back])=>{
+    const blocks=Array.from({length:count},(_,i)=>'<i style="left:'+(45.5+14*(i-(count-1)/2))+'%"></i>').join('')
+    return '<div class="lane '+(back?'back':'')+'">'+title+' × '+count+blocks+'</div>'
+  }).join('')
+  el('explain').textContent=reading?'The DMA issues one read address. The memory controller returns 16 B per beat and asserts RLAST on the 4th beat (5 handshakes total).':'The DMA issues one write address and four data beats with WLAST on the 4th beat. The memory controller returns one write response (6 handshakes total).'
+})
+const example=[1,0,0,1,1,0,1,1]
+let ready=example.slice()
+function wave(){
+  let beat=0
+  const states=ready.map(value=>{
+    const valid=beat<4
+    const state={valid:+valid,data:valid?'D'+beat:'–',last:+(beat===3),status:valid?(value?'ok':'wait'):''}
+    if(valid&&value)beat++
+    return state
+  })
+  const rows=['Edge','RVALID','RREADY','RDATA','RLAST','Handoff']
+  el('wave').innerHTML=rows.map((name,row)=>'<strong>'+name+'</strong>'+states.map((s,i)=>{
+    if(row===2)return '<button aria-label="Cycle '+(i+1)+' RREADY" aria-pressed="'+!!ready[i]+'" data-id="'+i+'">'+ready[i]+'</button>'
+    const value=[i+1,s.valid,0,s.data,s.last,s.status==='ok'?'OK':s.status?'Wait':'–'][row]
+    return '<span class="'+(row>=3?s.status:'')+'">'+value+'</span>'
+  }).join('')).join('')
+  const finish=states.findIndex(s=>s.last&&s.status==='ok')+1
+  el('result').textContent=finish?'All 64 B delivered by rising edge '+finish+' ('+(finish-4)+' wait cycle'+(finish-4===1?'':'s')+').':'Delivered '+beat*16+' B in 8 cycles; next beat is still D'+beat+'.'
+}
+el('wave').onclick=e=>{
+  if(!e.target.matches('button'))return
+  const index=+e.target.dataset.id
+  ready[index]=1-ready[index]
+  wave()
+  el('wave').querySelectorAll('button')[index].focus({preventScroll:true})
+}
+el('clear').onclick=()=>{ready.fill(1);wave()}
+el('reset').onclick=()=>{ready=example.slice();wave()}
+wave()
+function hex(n){return '0x'+n.toString(16).toUpperCase().padStart(4,'0')}
+function split(){
+  const start=+el('offset').value
+  el('addr').textContent=hex(start)
+  const parts=[[start,4096],[4096,start+1024]].filter(([a,b])=>b>a)
+  el('split').innerHTML=parts.map(([a,b],i)=>'<span class="'+(i?'wait':'ok')+'" style="flex:'+(b-a)+'">'+(b-a>=160?(b-a)+' B':'&nbsp;')+'</span>').join('')
+  el('ranges').innerHTML=parts.map(([a,b],i)=>'Burst '+(i+1)+' · '+hex(a)+' – '+hex(b-1)+' · '+(b-a)+' B · '+(b-a)/16+' beats').join('<br>')
+}
+el('offset').oninput=split
+split()
+const steps=[
+['Prepare Packet',[0,1],'CPU → Memory','The driver maps the packet buffer, writes the descriptor, and runs any required cache sync so the device sees the data.'],
+['Submit Task',[0,2],'CPU → DMA · MMIO','The driver writes the doorbell register (e.g., over AXI4-Lite) to publish the updated queue tail pointer.'],
+['Fetch Descriptor',[2,1],'DMA → Memory → DMA · AR / R','The DMA reads the descriptor entry to obtain the buffer DMA address, length, and flags.'],
+['Read Payload',[2,1],'DMA → Memory → DMA · AR / R','The DMA splits reads by burst length and 4 KiB boundaries. Multiple requests overlap in flight, filling the TX FIFO.'],
+['Stream to MAC',[2,3],'DMA → MAC · AXI4-Stream','The MAC paces ingestion with TREADY. TLAST marks the final beat of the packet and TKEEP marks valid bytes.'],
+['Transmit Frame',[3,4],'MAC → PHY → NIC Port','The MAC frames the packet per configuration and the PHY drives it onto the physical link.'],
+['Reclaim Buffer',[0,1,2],'DMA → Memory → CPU','The DMA writes back completion status; the driver polls or handles an interrupt to reclaim the buffer (DMA completion may precede wire transmission depending on the device).']
+]
+let step=0
+function showStep(){
+  const [name,nodes,route,desc]=steps[step]
+  el('stage').textContent=(step+1)+' / '+steps.length+' · '+name
+  Array.from(el('route').children).forEach((node,i)=>node.classList.toggle('on',nodes.includes(i)))
+  el('direction').textContent=route
+  el('desc').textContent=desc
+  el('prev').disabled=step===0
+  el('next').textContent=step===steps.length-1?'Back to start':'Next'
+}
+el('prev').onclick=()=>{step--;showStep()}
+el('next').onclick=()=>{step=(step+1)%steps.length;showStep()}
+showStep()
+switchPair('same','diff',same=>{
+  el('orders').innerHTML=[100,30,50].map((t,i)=>'<tr><td>'+'ABC'[i]+'</td><td>'+(same?0:i)+'</td><td>'+t+'</td><td class="'+(i?(same?'wait':'ok'):'')+'">'+(!i?'In flight':same?'Waiting for A':'Delivered')+'</td></tr>').join('')
+  el('order').textContent=same?'B and C occupy two reorder buffer slots. Once A arrives, they deliver in order A → B → C.':'B and C can be delivered immediately. In this example, delivery order is B → C → A.'
+})
+function bandwidth(){
+  const [n,t,w,l]=['count','lat','width','length'].map(key=>+el(key).value)
+  const peak=w/8, ratio=Math.min(1,n*l/t), required=Math.ceil(t/l)
+  el('nOut').textContent=n+' req'+(n===1?'':'s')
+  el('tOut').textContent=t+' cycles'
+  el('speed').textContent='Bound '+ +(peak*ratio).toFixed(2)+' / '+peak+' GB/s'
+  el('util').textContent='Utilization bound '+ +(ratio*100).toFixed(1)+'%'
+  el('fill').style.width=ratio*100+'%'
+  el('meaning').textContent='At least '+required+' outstanding requests needed. '+(n<required?'Currently short by '+(required-n)+' slot'+(required-n===1?'':'s')+'.':'Concurrency satisfies the necessary condition for peak bandwidth.')
+}
+const inputs=['count','lat','width','length']
+inputs.forEach(key=>el(key).oninput=bandwidth)
+el('defaults').onclick=()=>{
+  inputs.forEach((key,i)=>el(key).value=[4,80,256,8][i])
+  bandwidth()
+}
+bandwidth()
+const links=Array.from(document.querySelectorAll('nav.toc a'))
+function highlight(){
+  const current=links.filter(a=>document.querySelector(a.hash).getBoundingClientRect().top<125).pop()||links[0]
+  const active=window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-2?links.at(-1):current
+  if(active.classList.contains('active'))return
+  links.forEach(a=>a.classList.toggle('active',a===active))
+  const nav=active.parentElement
+  if(nav.scrollWidth>nav.clientWidth)nav.scrollLeft=active.offsetLeft-nav.clientWidth/2+active.offsetWidth/2
+}
+window.addEventListener('scroll',highlight,{passive:true})
+highlight()
+</script></html>

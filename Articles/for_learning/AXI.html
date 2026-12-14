@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>读懂 AXI · 从一次握手到片上网络</title>
+<style>
+:root {
+  --bg: #f6f2ea;
+  --paper: #fffdf8;
+  --ink: #1f2328;
+  --muted: #5f6672;
+  --line: #d9d2c6;
+  --accent: #8d2646;
+  --accent-soft: #f9f4ef;
+  --accent-tint: #f5e6eb;
+  --ok-ink: #1f624e;
+  --ok-bg: #e6f4ee;
+  --wait-ink: #9a4a16;
+  --wait-bg: #fcefe0;
+  --shadow: 0 12px 32px rgba(31, 35, 40, 0.08);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", Georgia, serif;
+  color: var(--ink);
+  background: linear-gradient(180deg, #f7f4ee 0%, #f3ede3 100%);
+  line-height: 1.8;
+}
+main {
+  width: min(1120px, calc(100vw - 32px));
+  margin: 28px auto;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+  padding: 32px 30px 40px;
+}
+.article-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 1.4rem;
+}
+.jump-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--accent);
+  font-size: 0.92rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+.jump-button:hover {
+  text-decoration: none;
+  background: var(--accent-soft);
+}
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  padding: 2px;
+  gap: 2px;
+}
+.lang-switch a,
+.lang-switch span {
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+.lang-switch a { color: var(--muted); }
+.lang-switch a:hover { color: var(--accent); background: var(--accent-soft); }
+.lang-switch .active { background: var(--accent); color: #fff; }
+.article-layout {
+  display: grid;
+  grid-template-columns: 185px minmax(0, 1fr);
+  gap: 36px;
+  align-items: start;
+}
+nav.toc {
+  position: sticky;
+  top: 24px;
+  font-size: 0.9rem;
+  max-height: calc(100vh - 48px);
+  overflow: auto;
+}
+nav.toc strong {
+  display: block;
+  font-size: 1rem;
+  color: var(--ink);
+  margin: 0 0 12px 12px;
+}
+a { color: var(--accent); text-underline-offset: 4px; }
+nav.toc a {
+  display: block;
+  color: var(--muted);
+  text-decoration: none;
+  padding: 6px 12px;
+  border-left: 2px solid var(--line);
+  border-radius: 0 6px 6px 0;
+}
+nav.toc a.active,
+nav.toc a:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+article { min-width: 0; }
+section {
+  padding: 32px 0 28px;
+  border-bottom: 1px solid var(--line);
+  scroll-margin-top: 16px;
+}
+section:first-of-type { padding-top: 0; }
+section#refs { border-bottom: 0; padding-bottom: 12px; }
+.eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--accent);
+  font-size: 0.82rem;
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+}
+h1, h2, h3 { line-height: 1.3; margin: 0 0 14px; }
+h1 { margin-top: 0; font-size: clamp(1.9rem, 3.8vw, 2.7rem); }
+h2 { font-size: 1.45rem; }
+h3 { font-size: 1.15rem; margin-top: 1.6rem; }
+p, li { font-size: 1.02rem; }
+p { margin: 12px 0; }
+b, output { color: var(--accent); font-weight: 700; }
+code, .mono, .signal, output { font: 500 0.92em/1.6 "IBM Plex Mono", Consolas, monospace; }
+code { background: var(--accent-soft); border: 1px solid #eadfd4; padding: 1px 6px; border-radius: 4px; overflow-wrap: anywhere; }
+.lead { font-size: 1.08rem; color: var(--muted); max-width: 72ch; }
+.small, figcaption { font-size: 0.92rem; color: var(--muted); }
+figure {
+  margin: 1.4rem 0;
+  padding: 18px 20px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+figcaption { margin-top: 0.85rem; }
+.flex { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.spread { justify-content: space-between; }
+button, select {
+  background: #fff;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  padding: 6px 13px;
+  border-radius: 999px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+select { border-radius: 8px; padding: 5px 10px; }
+button:hover, select:hover { border-color: var(--accent); color: var(--accent); }
+button[aria-pressed=true] { background: var(--accent); color: #fff; border-color: var(--accent); }
+button:disabled { opacity: 0.45; cursor: default; }
+.bus { display: grid; grid-template-columns: 21% 1fr 21%; text-align: center; align-items: stretch; margin: 20px 0 14px; }
+.end { background: var(--ink); color: #fff; display: grid; align-content: center; border-radius: 10px; font-weight: 700; padding: 8px 6px; }
+.end small { font-weight: 400; color: #dcd6cc; }
+.lane { position: relative; margin: 8px 0 14px; font-size: 0.9rem; color: var(--accent); border-bottom: 2px solid; padding-bottom: 2px; }
+.lane:after { content: ''; position: absolute; bottom: -6px; right: 0; border: 5px solid transparent; border-left: 9px solid; border-right: 0; }
+.lane.back { color: var(--wait-ink); }
+.lane.back:after { left: 0; right: auto; border-right: 9px solid; border-left: 0; }
+.lane i { position: absolute; bottom: -5px; height: 8px; width: 9%; background: currentColor; border-radius: 1px; }
+.note {
+  margin: 1.2rem 0;
+  padding: 0.9rem 1.1rem;
+  border-left: 4px solid var(--accent);
+  background: var(--accent-soft);
+  border-radius: 8px;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.95rem;
+  line-height: 1.65;
+  margin: 1.3rem 0;
+  border: 1px solid var(--line);
+}
+td, th { border: 1px solid var(--line); padding: 10px 12px; text-align: left; vertical-align: top; }
+th { background: var(--accent-soft); }
+td:first-child { font-weight: 600; }
+.scroll { overflow: auto; }
+.signal { display: grid; grid-template-columns: 76px repeat(8, 1fr); min-width: 485px; font-size: 0.9rem; text-align: center; align-items: center; margin: 16px 0 6px; }
+.signal > * { padding: 7px 0; border-right: 1px solid var(--line); }
+.signal strong { text-align: left; border: 0; }
+.signal button { border: 1px solid var(--line); border-radius: 6px; margin: 2px; padding: 4px 0; }
+.ok { color: var(--ok-ink); background: var(--ok-bg); }
+.wait { color: var(--wait-ink); background: var(--wait-bg); }
+.track { display: flex; gap: 4px; margin: 14px 0; }
+.track span { flex: 1; padding: 8px 0; text-align: center; border-radius: 6px; font-size: 0.9rem; }
+.path { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin: 16px 0; font-size: 0.94rem; text-align: center; }
+.path span { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 10px 4px; flex: 1; }
+.path .on { background: var(--accent-tint); border-color: var(--accent); color: var(--accent); font-weight: 700; }
+label { font-size: 0.92rem; }
+input { accent-color: var(--accent); width: 100%; margin: 8px 0 16px; }
+.bar { background: #ebe4db; height: 18px; border-radius: 999px; overflow: hidden; margin: 10px 0; }
+.bar div { background: var(--accent); height: 100%; }
+.eq { font: 15.5px/1.8 "IBM Plex Mono", Consolas, monospace; overflow-wrap: anywhere; color: var(--accent); }
+summary { cursor: pointer; color: var(--accent); font-weight: 700; }
+details { margin: 16px 0; }
+li { margin: 6px 0; }
+.rule { border: 0; border-top: 1px solid var(--line); margin: 1.6rem 0 1.2rem; }
+.signature { color: var(--muted); text-align: right; margin: 6px 0; font-size: 0.96rem; }
+@media (max-width: 850px) {
+  main { padding: 20px 16px 28px; margin: 16px auto; }
+  .article-layout { display: block; }
+  nav.toc {
+    position: sticky;
+    top: 0;
+    padding: 8px 0;
+    margin-bottom: 16px;
+    background: var(--paper);
+    z-index: 2;
+    display: flex;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--line);
+  }
+  nav.toc strong { display: none; }
+  nav.toc a { border-left: 0; border-bottom: 2px solid transparent; border-radius: 0; }
+  section { scroll-margin-top: 56px; padding: 24px 0; }
+  figure { padding: 14px; }
+  td, th { padding: 8px 6px; }
+  .lane, .end { font-size: 0.84rem; }
+  .path { font-size: 0.8rem; gap: 3px; }
+  .path span { padding: 8px 2px; }
+}
+@media print {
+  body { background: #fff; }
+  main { width: 100%; margin: 0; border: 0; box-shadow: none; padding: 0; }
+  nav.toc, button, .article-topbar { display: none; }
+  .article-layout { display: block; }
+  section { padding: 18px 0; }
+  figure, tr, h2, h3 { break-inside: avoid; }
+  h2, h3 { break-after: avoid; }
+  .scroll { overflow: visible; }
+  body { font-size: 11pt; print-color-adjust: exact; }
+  details > * { display: block; }
+}
+</style>
+<main>
+<div class="article-topbar">
+  <a class="jump-button" href="../../articles.html">← 返回文章列表</a>
+  <div class="lang-switch" role="group" aria-label="语言切换">
+    <a href="./AXI-en.html" lang="en">English</a>
+    <span class="active" aria-current="page">中文</span>
+  </div>
+</div>
+<div class="article-layout">
+<nav class="toc" aria-label="章节"><strong>AXI 读本</strong>
+<a href="#start">五个通道</a><a href="#timing">握手与反压</a><a href="#burst">突发与边界</a><a href="#dma">从驱动到网口</a><a href="#system">地址与存储</a><a href="#protocols">协议选型</a><a href="#noc">片上网络与排序</a><a href="#bw">并发与吞吐</a><a href="#refs">参考资料</a></nav>
+<article>
+<section id="start">
+<div class="eyebrow">学习笔记 · Learning Note</div>
+<h1>读懂 AXI</h1>
+<p class="lead">DMA 要从内存读出 64 字节，为什么只发一次地址，却收到四次数据？</p>
+<p>AXI（Advanced eXtensible Interface）是 Arm AMBA 家族的片上接口协议。它约定发起端如何描述一次操作、目标端如何响应，以及双方何时算完成了一次交接。这里以 <strong>AXI4 内存映射接口</strong>为例。</p>
+<figure>
+<div class="flex spread"><strong>128 bit 数据口 · 64 B 事务</strong><div class="flex"><button id="read" aria-pressed="true">读</button><button id="write" aria-pressed="false">写</button></div></div>
+<div class="bus"><div class="end">DMA<small>发起端</small></div><div id="lanes"><div class="lane">AR　起始地址 × 1</div><div class="lane back">R　16 B × 4</div></div><div class="end">内存控制器<small>目标端</small></div></div>
+<div id="explain" aria-live="polite">DMA 发出一个读地址。内存控制器每次返回 16 B，第四拍同时给出 RLAST。</div>
+<figcaption>箭头表示载荷方向。每个通道另有一条反向的 READY 信号。线上的短块表示传输次数，位置不代表时刻。</figcaption>
+</figure>
+<p>每次交接按粒度分为四层：</p>
+<ul>
+<li><b>Transfer</b>：任意通道上的一次有效握手交接。</li>
+<li><b>Beat（拍）</b>：数据通道（R / W）上的单次数据交接。</li>
+<li><b>Burst（突发）</b>：由一笔地址请求描述的一组连续数据拍。</li>
+<li><b>Transaction（事务）</b>：地址、全部数据拍与响应共同组成的完整操作。</li>
+</ul>
+<table><thead><tr><th>通道</th><th>载荷方向</th><th>接收方从中得知什么？</th></tr></thead><tbody>
+<tr><td>AR · 读地址</td><td>DMA → 内存</td><td>从哪里开始读、读几拍、请求 ID</td></tr>
+<tr><td>R · 读数据</td><td>内存 → DMA</td><td>每拍的数据与 RRESP 状态、RID、是否为最后一拍</td></tr>
+<tr><td>AW · 写地址</td><td>DMA → 内存</td><td>写到哪里、写几拍、请求 ID</td></tr>
+<tr><td>W · 写数据</td><td>DMA → 内存</td><td>数据、有效字节掩码 WSTRB、最后一拍 WLAST</td></tr>
+<tr><td>B · 写响应</td><td>内存 → DMA</td><td>整笔写的结果 BRESP 和对应的 BID</td></tr></tbody></table>
+<p><strong>五个通道各自独立握手，但事务存在先后约束：</strong><code>AW</code> 和 <code>W</code> 可同周期到达，写数据也可先于写地址；目标端必须收齐写地址和最后一拍写数据（<code>WLAST</code>）后，才能拉高 <code>BVALID</code> 返回写结果。</p>
+<details><summary>怎样判断一次访问是否成功？</summary><p>常见响应包括 <code>OKAY</code>（正常）、<code>SLVERR</code>（目标端报错）、<code>DECERR</code>（地址译码错误）和 <code>EXOKAY</code>（独占访问成功）。读事务每拍自带 <code>RRESP</code>，写事务由 B 通道统一返回一次 <code>BRESP</code>；写响应的可见性还受内存属性和缓冲策略影响。</p></details>
+</section>
+<section id="timing"><h2>握手与反压</h2>
+<p>先只看 R 通道：内存控制器用 <code>RVALID</code> 表示数据有效，DMA 用 <code>RREADY</code> 表示准备接收。<strong>仅当时钟上升沿两者同为 1 时，交接才成立。</strong></p>
+<figure><div class="flex spread"><strong>点击 RREADY 行的 0 或 1</strong><div class="flex"><button id="clear">始终就绪</button><button id="reset">恢复示例</button></div></div>
+<div class="scroll"><div class="signal" id="wave"></div></div>
+<div id="result" aria-live="polite"></div><figcaption>每列是一个上升沿采样值。绿色表示交接，橙色表示暂停（假设发送端已备齐四拍数据）。</figcaption></figure>
+<div class="note">
+<p><strong>两条握手铁律：</strong></p>
+<ul>
+<li><strong>有效即稳定：</strong>发送方一旦拉高 <code>VALID</code>，必须保持 <code>VALID</code> 及载荷（含末拍 <code>RLAST</code>）不变，直至握手完成。接收方拉低 <code>READY</code> 暂停传输的行为称为<b>反压</b>（backpressure）。</li>
+<li><strong>禁止死等：</strong>发送方不得以 <code>READY = 1</code> 作为拉高 <code>VALID</code> 的前提，否则双方可能死锁。双方持续就绪时，每个上升沿交付一拍。</li>
+</ul>
+</div>
+</section>
+<section id="burst"><h2>一个地址如何描述整段数据？</h2>
+<p>回到 64 B 读取：起始地址 <code>0x1000</code>，128 bit 数据口，按满宽、对齐、递增方式传输。</p>
+<figure><div class="mono">ARADDR = 0x1000　 ARLEN = 3　 ARSIZE = 4　 ARBURST = INCR</div>
+<div class="track"><span class="ok">D0<br>0x1000</span><span class="ok">D1<br>0x1010</span><span class="ok">D2<br>0x1020</span><span class="ok">D3<br>0x1030</span></div>
+<div class="eq">(3 + 1) × 2⁴ B = 4 × 16 B = 64 B</div><figcaption><code>ARLEN</code> = 拍数 − 1，<code>ARSIZE</code> = log₂(每拍字节数)。图中标注每拍起始地址。</figcaption></figure>
+<ul>
+<li><code>INCR</code>：逐拍递增地址，适用于连续内存缓冲区。</li>
+<li><code>FIXED</code>：反复访问同一地址，常用于 FIFO 端口。</li>
+<li><code>WRAP</code>：在对齐区间内回绕，常用于关键字优先的缓存行填充。</li>
+</ul>
+<h3>跨越 4 KiB 边界会发生什么？</h3>
+<p>AXI4 的 INCR 突发最多 256 拍，且任何单次突发都不能跨越 4 KiB 地址边界。试着改变下面这段 1 KiB 数据的起点。每拍 16 B，每个突发最多使用 64 拍。</p>
+<figure><label for="offset">起始地址　<output id="addr"></output></label><input id="offset" type="range" min="3072" max="4096" step="16" value="3840">
+<div id="split" class="track"></div><div id="ranges" aria-live="polite"></div><figcaption>条宽对应数据量。拖至任一端，整段数据恰好落入同一个 4 KiB 区间。</figcaption></figure>
+<p>写入还可以细到单个字节。32 bit 写数据有四条字节通道，<code>WSTRB = 0011</code> 只更新低两条字节通道。窄传输、未对齐访问和部分写都会影响有效字节数。</p></section>
+<section id="dma"><h2>从一次驱动调用到网口发包</h2>
+<p>假设应用要发送一个报文。驱动把任务放进队列，DMA 自己读内存，再把字节流交给以太网 MAC。沿途，<b>同一个 DMA 会切换角色</b>。CPU 配置它时，它是目标端。它访问内存时，又成为发起端。</p>
+<figure>
+<div class="flex spread"><strong id="stage"></strong><div class="flex"><button id="prev">上一步</button><button id="next">下一步</button></div></div>
+<div class="path" id="route"><span>CPU</span><span>内存</span><span>DMA</span><span>MAC</span><span>网口</span></div>
+<div class="eq" id="direction"></div><p id="desc" aria-live="polite"></p>
+<figcaption>高亮本步参与的模块，箭头给出信息方向。示例采用描述符队列，省略了多任务并行。</figcaption></figure>
+<h3>软件怎样启动硬件？</h3>
+<p>内存映射 I/O（MMIO）给设备寄存器分配地址。简单的搬运引擎可以让驱动依次写入源地址、目的地址、长度，再写 START 位。寄存器接口接收写事务，硬件状态机检测启动位，随后发出数据访问。</p>
+<p>高频发包时，驱动可以一次准备多项任务。它把缓冲区的 DMA 地址、长度和标志写进<b>描述符</b>，按设备规定发布队列尾指针或敲门铃（doorbell）。Scatter-Gather 允许一个报文分散在多个缓冲区中。设备按描述符收集数据，完成后写回状态。驱动可以轮询完成队列，也可以等中断。</p>
+<h3>一次搬运对应多少笔事务？</h3>
+<p>将 4 KiB 从一个对齐的内存区复制到另一个对齐区。总线宽 256 bit，每次突发 16 拍，每拍 32 B。一次突发能搬 512 B，所以源端要读 8 次，目的端要写 8 次。</p>
+<table><tr><th>数据通路</th><th>地址握手</th><th>数据握手</th><th>独立响应握手</th></tr><tr><td>读出</td><td>AR × 8</td><td>R × 128</td><td>状态随 R 返回</td></tr><tr><td>写入</td><td>AW × 8</td><td>W × 128</td><td>B × 8</td></tr></table>
+<p class="small">只计算有效载荷搬运。描述符读取、状态写回和寄存器访问还会产生额外流量。各通道可以并行，握手次数之和不能直接用作周期数。</p>
+<h3>突发结束与报文结束</h3>
+<p>MM2S 引擎从内存读出数据并转为 AXI4-Stream 发送，S2MM 引擎反向写入内存。流接口通过 <code>TVALID</code> / <code>TREADY</code> 握手，由 <code>TDATA</code> 传数据，可选 <code>TUSER</code> 携带端口号等元数据。</p>
+<figure><strong>一个 100 B 报文 · 256 bit 流接口</strong>
+<div class="track"><span class="ok">32 B</span><span class="ok">32 B</span><span class="ok">32 B</span><span class="wait">4 B 有效</span></div>
+<div class="mono">末拍　TLAST = 1　 TKEEP = 0x0000000F</div><figcaption>每拍占用同样宽的接口。假设末拍的 4 个有效字节放在低位，其余 28 个字节位置无效。</figcaption></figure>
+<p>若该 100 B 报文始于 <code>0x0FC0</code>，前 64 B 与后 36 B 跨越 4 KiB 边界：DMA 需发起两次 AXI 读突发（两次 <code>RLAST</code>），但在流接口输出完整报文时只需一次 <code>TLAST</code>。</p>
+</section>
+<section id="system"><h2>地址经过哪些模块？</h2>
+<p>CPU 执行 <code>int x = array[i];</code> 时，MMU 根据页表把虚拟地址转换为物理地址，TLB 缓存近期的转换结果。若数据命中本地缓存，这次读取就可以在核内结束。若缺失，读取 4 B 也可能触发一次 64 B 缓存行填充，还可能伴随脏行写回或页表访问。</p>
+<figure><strong>同一块缓冲区的两个访问者</strong>
+<div class="path"><span>CPU 虚拟地址</span>→<span>MMU</span>→<span class="on">物理页 P</span></div>
+<div class="path"><span>设备 IOVA</span>→<span>IOMMU</span>→<span class="on">物理页 P</span></div>
+<figcaption>示例启用了 IOMMU。驱动通过 DMA 映射接口取得设备能使用的地址。CPU 指针与设备地址可以完全不同。</figcaption></figure>
+<h3>地址相同，为什么仍可能读到旧数据？</h3>
+<p>起初 X 为 0。CPU 把它改成 1，新值还留在脏缓存行里，DRAM 仍保存 0。如果非一致性 DMA 直接从 DRAM 读取，可能得到 0。IOMMU 让 DMA 找到正确的页，缓存一致性机制才负责协调各处的数据副本。</p>
+<p>硬件一致性互连可以侦听缓存，取得更新的数据。非一致性平台则由驱动依照 DMA API 在所有权交接时执行必要的同步。即使描述符内存具有一致性，驱动仍需按平台要求保证地址和长度先于有效位或门铃对设备可见。</p>
+<h3>互连怎样找到目标？</h3>
+<table><tr><th>示例地址</th><th>目标</th><th>下游动作</th></tr>
+<tr><td>0x0000_0040</td><td>片上 SRAM</td><td>译码为阵列行与字节使能，按拍读写。</td></tr>
+<tr><td>0x1000_0000</td><td>UART</td><td>AXI–APB 桥生成 Setup 和 Access 两个阶段，等待 PREADY。</td></tr>
+<tr><td>0x2000_000C</td><td>DMA 控制寄存器</td><td>寄存器文件更新控制位，状态机开始工作。</td></tr>
+<tr><td>0x8000_1000</td><td>DDR 控制器</td><td>映射到通道、Rank、Bank、行和列，进入命令队列。</td></tr></table>
+<p>若 CPU 和 DMA 同时访问 DDR，互连先仲裁，控制器再根据行命中、Bank 可用性及 DRAM 时序安排激活、读写和预充电。内部可以调整执行次序，对外仍需满足 AXI 的响应顺序。缓存行大小、AXI 突发长度和 DRAM 突发长度由各层分别决定。</p>
+</section>
+<section id="protocols"><h2>选择接口时，先看两端交换什么</h2>
+<p>同一个网卡模块可以用 AXI4-Lite 接受配置，用 AXI4 访问报文缓冲区，再用 AXI4-Stream 把报文交给流水线。沿着这三类用途，也能找到其他协议家族中功能相近的接口。</p>
+<table><tr><th>需求</th><th>AMBA 中的选择</th><th>其他生态的近似选择</th></tr>
+<tr><td>寄存器控制</td><td>APB 简单，两阶段访问。AXI4-Lite 保留五通道和单拍读写。</td><td>TileLink-UL、Wishbone</td></tr>
+<tr><td>嵌入式访存</td><td>AHB-Lite 允许下一笔地址与当前数据重叠，等待状态会暂停流水线。</td><td>带流水线的 Wishbone</td></tr>
+<tr><td>高并发访存</td><td>AXI4 允许多笔请求在途，读写独立推进。</td><td>TileLink-UH、Avalon-MM</td></tr>
+<tr><td>流式处理</td><td>AXI4-Stream 按拍传输，可标记报文边界。</td><td>Avalon-ST</td></tr>
+<tr><td>共享缓存数据</td><td>ACE、ACE-Lite、CHI 提供不同范围的一致性支持。</td><td>TileLink-C</td></tr></table>
+<p class="small">表中按用途对照。跨协议连接时，桥接器还要匹配事务大小、顺序、错误响应和流控规则。</p>
+<h3>为什么一致性协议需要更多消息？</h3>
+<p>假如第二个核要修改第一个核缓存的数据，系统还需要定位副本、请求失效并确认结果。ACE 在 AXI 基础上增加 AC、CR、CD，分别承载侦听请求、响应及数据。ACE-Lite 适合需要访问处理器缓存中最新数据的 I/O 设备。</p>
+<p>在 CHI 中，请求节点 RN 发起访问，归属节点 HN 协调对应地址的一致性，从属节点 SN 服务下游存储。REQ、RSP、SNP、DAT 分别传送请求、响应、侦听及数据。分析 NoC 时，一次缓存缺失可能产生跨多个节点的消息。</p>
+<details><summary>TileLink 的五个通道和 AXI 的五个通道如何对应？</summary><p>TileLink-UL 的 A 通道发送读写请求，D 通道返回应答及读数据。完整的 TileLink-C 还用 B 传递探测等反向请求，C 传递释放及探测响应，E 确认授权。它按消息关系组织通道，AXI4 则把读写方向、地址和数据拆开，二者需要在事务层转换。</p></details>
+</section>
+<section id="noc"><h2>AXI 事务怎样穿过 NoC？</h2>
+<figure><div class="path"><span>DMA</span>→<span>源 NI</span>→<span class="on">Mesh</span>→<span>目标 NI</span>→<span>DDR 控制器</span></div>
+<p><b>去程 →</b>　源网络接口（NI）把 AR 地址译成目的坐标，将源端、ID、地址、长度与属性装进请求包。</p>
+<p><b>回程 ←</b>　目标 NI 把 R 数据和状态封装成响应包。源 NI 找到原事务，向 DMA 逐拍交付。</p>
+<figcaption>AXI beat 是端口交接粒度，packet 是网络消息，flit 是网络流控粒度。例中 64 B 数据若以 64 bit flit 传送，需要 8 个纯数据 flit，另计包头和填充。</figcaption></figure>
+<p>写请求可将 <code>AW</code> 与 <code>W</code> 合包或分包发送。由于 AXI4 的 W 通道不含 <code>WID</code>，同一接口的写数据必须严格按 <code>AW</code> 顺序排列，不得交织不同写突发；若片上多路径导致乱序，NI 需在出口恢复顺序。</p>
+<h3>哪一笔可以先交付？</h3>
+<p>一笔已经发出且尚未完成的请求叫一笔在途事务（outstanding transaction）。同一发起端先后发出 A、B、C 三笔单拍读，分别在第 100、30、50 周期返回源 NI。切换 ID 分配，观察第 60 周期的状态。</p>
+<figure><div class="flex"><button id="same" aria-pressed="true">同一 ID</button><button id="diff" aria-pressed="false">不同 ID</button></div>
+<table><tr><th>请求</th><th>ARID</th><th>到达 NI</th><th>第 60 周期</th></tr><tbody id="orders"></tbody></table>
+<div id="order" aria-live="polite"></div><figcaption>假设 NI 可以缓存响应，DMA 始终就绪，允许交付时立即发送。忽略 NI 额外处理时延。</figcaption></figure>
+<p><strong>ID 标识排序关系。</strong>同一接口上，同 ID 的读事务要依次返回，同 ID 的写响应也要依次返回。不同 ID 允许乱序完成。读和写使用相同数值的 ID，不会自动建立跨方向的先后关系。</p>
+<p>若 CPU 与 DMA 都使用本地 ID 3，互连可在 ID 前拼接源端编号，或维护重映射表。若同一个源端还复用了 ID 3，NI 可再分配内部序号，用重排序缓冲（ROB）暂存早到的数据。另一种实现是限制某个 ID 同时只能访问一个目标，代价是并行机会减少。</p>
+<h3>互连的其他职责</h3>
+<table><tr><th>机制</th><th>一个具体的设计问题</th></tr>
+<tr><td>仲裁与 QoS</td><td>CPU 与 GPU 争用一个出口时，可按轮询、权重或等待时间选择。ARQOS / AWQOS 携带提示，带宽保证取决于实际调度。</td></tr>
+<tr><td>位宽转换</td><td>512 bit 接口的 4 个满宽拍可转换为 128 bit 接口的 16 拍，同时重算长度、掩码与末拍标记。</td></tr>
+<tr><td>跨时钟域</td><td>异步 FIFO 可以连接不同的时钟域。桥接器还需维护通道间依赖和复位时的事务状态。</td></tr>
+<tr><td>信用流控</td><td>NI 把端口握手接入网络缓冲。每发一个 flit 消耗一个 credit，下游释放资源后归还。若每周期发一个，额度经过 8 周期才能复用，理想连续发送至少需要 8 个额度。</td></tr></table>
+<h3>路由无死锁，系统为什么还会停住？</h3>
+<p>这就是<b>协议级死锁</b>：若请求与响应共用有限缓冲，请求占满网络后响应无法注入；控制器响应队列随之写满并停止接收新请求，导致网络中的请求无法出队——死锁环跨越了网络与端点。</p>
+<p>常见解法：为请求与响应划分独立虚拟网络（VNet）、为响应预留出口缓冲，或在发起请求前预留完成空间。死锁分析必须同时涵盖端点队列、虚通道与仲裁规则。</p>
+<details><summary>如何从访存请求矩阵推导网络字节流量？</summary>
+<p>设 Rᵢⱼ、Wᵢⱼ 分别为 i 向 j 发起的每秒读、写事务数。设 qᵣ、q𝓌 为一次读、写的平均去程字节数，sᵣ、s𝓌 为相应回程字节数，均含实际封包开销。假设各节点对采用相同均值，且每笔事务只涉及两端。</p>
+<div class="eq">Tᵢⱼ = Rᵢⱼ qᵣ + Wᵢⱼ q𝓌 + Rⱼᵢ sᵣ + Wⱼᵢ s𝓌</div>
+<p>例如，每秒从 i 向 j 读一百万次，每次请求 16 B，响应含 16 B 头和 64 B 数据。去程为 16 MB/s，回程为 80 MB/s。若要计算某条链路的负载，还要按路由和分流比例把各节点对的流量投影到链路上。</p></details>
+</section>
+<section id="bw"><h2>多少笔在途请求能跑满数据口？</h2>
+<p>一笔读占用一个在途名额，直到最后一拍交付。如果每笔占用 80 周期、返回 8 拍，只有一个名额时，平均每 80 周期最多交付 8 拍。允许更多请求重叠，就能用其他事务的数据填补等待时间。</p>
+<figure><div class="flex spread"><strong>读数据通道 · 1 GHz</strong><button id="defaults">恢复示例</button></div>
+<p><label for="count">在途上限 N　<output id="nOut"></output></label><input id="count" type="range" min="1" max="64" value="4">
+<label for="lat">平均完成时间 T　<output id="tOut"></output></label><input id="lat" type="range" min="32" max="256" step="8" value="80"></p>
+<div class="flex spread"><label>数据位宽 <select id="width"><option>128</option><option selected>256</option><option>512</option></select> bit</label><label>每笔拍数 <select id="length"><option>1</option><option>4</option><option selected>8</option><option>16</option><option>32</option></select></label></div>
+<hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
+<div class="flex spread"><b id="speed"></b><span id="util"></span></div><div class="bar"><div id="fill"></div></div><div id="meaning" aria-live="polite"></div>
+<figcaption>固定平均完成时间的理想上界。假设数据拍满宽、每周期最多交付一拍，忽略额外命令开销。现实中排队会使 T 随并发度变化。</figcaption></figure>
+<p>设总线位宽为 W bit，频率为 f Hz，每笔返回 L 拍。按照 Little 定律，平均在途数等于事务完成率乘平均停留时间。平均在途数至多为 N，所以每周期平均完成的事务最多为 N/T 笔，每笔贡献 L 拍。</p>
+<div class="note"><div class="eq">BW ≤ (W × f / 8) × min(1, N × L / T)</div><div class="eq">N ≥ ⌈T / L⌉</div></div>
+<p>第二式给出达到峰值所需的最低并发度。把默认值从 4 笔调到 10 笔，上界从 12.8 GB/s 升到 32 GB/s。继续增加名额，同一数据口每周期仍只能传 32 B。实际能否达到峰值，还取决于内存服务率、网络争用及响应排序。</p>
+</section>
+<section id="refs"><h2>参考资料</h2><p class="small">正文与交互可离线阅读。以下链接指向协议规范、实现文档及驱动指南。</p>
+<ul>
+<li>Arm · <a href="https://developer.arm.com/documentation/102202/latest/" target="_blank" rel="noopener">Introduction to AMBA AXI</a>，通道与时序入门。</li>
+<li>Arm · <a href="https://developer.arm.com/documentation/ihi0022/h/" target="_blank" rel="noopener">AMBA AXI and ACE Protocol Specification，Issue H</a>，查阅 AXI4 的突发、依赖与排序规则。</li>
+<li>Arm · <a href="https://www.arm.com/architecture/system-architectures/amba/amba-specifications" target="_blank" rel="noopener">AMBA Specifications</a>，含 APB、AHB、AXI-Stream 和 CHI。</li>
+<li>AMD · <a href="https://docs.amd.com/r/en-US/pg021_axi_dma/Scatter/Gather-Mode" target="_blank" rel="noopener">AXI DMA PG021</a>，描述符、MM2S 与 S2MM。</li>
+<li>AMD · <a href="https://docs.amd.com/r/en-US/pg247-smartconnect/Width-Conversion" target="_blank" rel="noopener">SmartConnect PG247</a> 与 <a href="https://docs.amd.com/r/en-US/ug1085-zynq-ultrascale-trm/DDR-Subsystem-Overview" target="_blank" rel="noopener">DDR Subsystem</a>，互连与控制器实现。</li>
+<li>Linux Kernel · <a href="https://docs.kernel.org/core-api/dma-api-howto.html" target="_blank" rel="noopener">DMA mapping guide</a>，地址映射、同步和内存顺序。</li>
+<li>OpenTitan · <a href="https://opentitan.org/book/hw/ip/tlul/index.html" target="_blank" rel="noopener">TileLink-UL Bus</a>，请求与响应通道的实现。</li>
+</ul></section>
+<hr class="rule" />
+<p class="signature">初稿撰写：ChatGPT 5.3 Astra（2026/12/14）</p>
+<p class="signature">润色与排版：Gemini 4 Neon（2026/12/14）</p>
+<p class="signature">最后更新：2026/12/14</p>
+</article>
+</div>
+</main>
+<script>
+const el = id => document.getElementById(id)
+function switchPair(first, second, render){
+  function choose(left){
+    el(first).setAttribute('aria-pressed',left)
+    el(second).setAttribute('aria-pressed',!left)
+    render(left)
+  }
+  el(first).onclick=()=>choose(true)
+  el(second).onclick=()=>choose(false)
+  choose(true)
+}
+switchPair('read','write',reading=>{
+  const lanes=reading ? [['AR　读地址',1,false],['R　16 B',4,true]] :
+    [['AW　写地址',1,false],['W　16 B',4,false],['B　写响应',1,true]]
+  el('lanes').innerHTML=lanes.map(([title,count,back])=>{
+    const blocks=Array.from({length:count},(_,i)=>'<i style="left:'+(45.5+14*(i-(count-1)/2))+'%"></i>').join('')
+    return '<div class="lane '+(back?'back':'')+'">'+title+' × '+count+blocks+'</div>'
+  }).join('')
+  el('explain').textContent=reading?'DMA 发出一个读地址。内存控制器每次返回 16 B，第四拍同时给出 RLAST。共 5 次握手。':'DMA 发出一个写地址和四拍数据，末拍带 WLAST。内存控制器返回一次写响应。共 6 次握手。'
+})
+const example=[1,0,0,1,1,0,1,1]
+let ready=example.slice()
+function wave(){
+  let beat=0
+  const states=ready.map(value=>{
+    const valid=beat<4
+    const state={valid:+valid,data:valid?'D'+beat:'–',last:+(beat===3),status:valid?(value?'ok':'wait'):''}
+    if(valid&&value)beat++
+    return state
+  })
+  const rows=['上升沿','RVALID','RREADY','RDATA','RLAST','交接']
+  el('wave').innerHTML=rows.map((name,row)=>'<strong>'+name+'</strong>'+states.map((s,i)=>{
+    if(row===2)return '<button aria-label="第 '+(i+1)+' 周期 RREADY" aria-pressed="'+!!ready[i]+'" data-id="'+i+'">'+ready[i]+'</button>'
+    const value=[i+1,s.valid,0,s.data,s.last,s.status==='ok'?'收':s.status?'等':'–'][row]
+    return '<span class="'+(row>=3?s.status:'')+'">'+value+'</span>'
+  }).join('')).join('')
+  const finish=states.findIndex(s=>s.last&&s.status==='ok')+1
+  el('result').textContent=finish?'第 '+finish+' 个上升沿交付完 64 B，共等待 '+(finish-4)+' 周期。':'8 周期内交付 '+beat*16+' B，下一拍仍是 D'+beat+'。'
+}
+el('wave').onclick=e=>{
+  if(!e.target.matches('button'))return
+  const index=+e.target.dataset.id
+  ready[index]=1-ready[index]
+  wave()
+  el('wave').querySelectorAll('button')[index].focus({preventScroll:true})
+}
+el('clear').onclick=()=>{ready.fill(1);wave()}
+el('reset').onclick=()=>{ready=example.slice();wave()}
+wave()
+function hex(n){return '0x'+n.toString(16).toUpperCase().padStart(4,'0')}
+function split(){
+  const start=+el('offset').value
+  el('addr').textContent=hex(start)
+  const parts=[[start,4096],[4096,start+1024]].filter(([a,b])=>b>a)
+  el('split').innerHTML=parts.map(([a,b],i)=>'<span class="'+(i?'wait':'ok')+'" style="flex:'+ (b-a)+'">'+(b-a>=160?(b-a)+' B':'&nbsp;')+'</span>').join('')
+  el('ranges').innerHTML=parts.map(([a,b],i)=>'突发 '+(i+1)+'　'+hex(a)+' – '+hex(b-1)+'　'+(b-a)+' B · '+(b-a)/16+' 拍').join('<br>')
+}
+el('offset').oninput=split
+split()
+const steps=[
+['准备报文',[0,1],'CPU → 内存','驱动映射报文缓冲区，写入描述符并完成必要同步，确保设备能看到任务内容。'],
+['发布任务',[0,2],'CPU → DMA · MMIO','驱动写入门铃寄存器。控制接口可用 AXI4-Lite，传递的是队列位置。'],
+['获取描述符',[2,1],'DMA → 内存 → DMA · AR / R','DMA 读取队列项，取得报文所在的 DMA 地址、长度和标志。'],
+['读取报文',[2,1],'DMA → 内存 → DMA · AR / R','DMA 按突发长度和地址边界切分请求。多个请求可以同时在途，返回数据进入发送 FIFO。'],
+['送入 MAC',[2,3],'DMA → MAC · AXI4-Stream','MAC 用 TREADY 控制接收节奏。末拍的 TLAST 标记报文结束，TKEEP 指示有效字节。'],
+['发送帧',[3,4],'MAC → PHY → 网口','MAC 按配置完成帧处理，PHY 把数据送上物理链路。'],
+['回收缓冲区',[0,1,2],'DMA → 内存 → CPU','DMA 写回完成记录，驱动轮询或收到中断后按设备语义回收资源。DMA 完成可以早于帧发完，具体取决于设备。']
+]
+let step=0
+function showStep(){
+  const [name,nodes,route,desc]=steps[step]
+  el('stage').textContent=(step+1)+' / '+steps.length+'　'+name
+  Array.from(el('route').children).forEach((node,i)=>node.classList.toggle('on',nodes.includes(i)))
+  el('direction').textContent=route
+  el('desc').textContent=desc
+  el('prev').disabled=step===0
+  el('next').textContent=step===steps.length-1?'回到开头':'下一步'
+}
+el('prev').onclick=()=>{step--;showStep()}
+el('next').onclick=()=>{step=(step+1)%steps.length;showStep()}
+showStep()
+switchPair('same','diff',same=>{
+  el('orders').innerHTML=[100,30,50].map((t,i)=>'<tr><td>'+'ABC'[i]+'</td><td>'+(same?0:i)+'</td><td>'+t+'</td><td class="'+(i?(same?'wait':'ok'):'')+'">'+(!i?'途中':same?'等待 A':'已交付')+'</td></tr>').join('')
+  el('order').textContent=same?'B 和 C 占用两个缓冲位置。A 到达后，按 A → B → C 交付。':'B 和 C 可以先交付。本例交付顺序为 B → C → A。'
+})
+function bandwidth(){
+  const [n,t,w,l]=['count','lat','width','length'].map(key=>+el(key).value)
+  const peak=w/8, ratio=Math.min(1,n*l/t), required=Math.ceil(t/l)
+  el('nOut').textContent=n+' 笔'
+  el('tOut').textContent=t+' 周期'
+  el('speed').textContent='上界 '+ +(peak*ratio).toFixed(2)+' / '+peak+' GB/s'
+  el('util').textContent='利用率上界 '+ +(ratio*100).toFixed(1)+'%'
+  el('fill').style.width=ratio*100+'%'
+  el('meaning').textContent='至少需要 '+required+' 笔在途请求。'+(n<required?'当前还差 '+(required-n)+' 个名额。':'当前并发度已满足峰值带宽的必要条件。')
+}
+const inputs=['count','lat','width','length']
+inputs.forEach(key=>el(key).oninput=bandwidth)
+el('defaults').onclick=()=>{
+  inputs.forEach((key,i)=>el(key).value=[4,80,256,8][i])
+  bandwidth()
+}
+bandwidth()
+const links=Array.from(document.querySelectorAll('nav.toc a'))
+function highlight(){
+  const current=links.filter(a=>document.querySelector(a.hash).getBoundingClientRect().top<125).pop()||links[0]
+  const active=window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-2?links.at(-1):current
+  if(active.classList.contains('active'))return
+  links.forEach(a=>a.classList.toggle('active',a===active))
+  const nav=active.parentElement
+  if(nav.scrollWidth>nav.clientWidth)nav.scrollLeft=active.offsetLeft-nav.clientWidth/2+active.offsetWidth/2
+}
+window.addEventListener('scroll',highlight,{passive:true})
+highlight()
+</script></html>
