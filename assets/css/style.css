@@ -505,6 +505,10 @@ a:hover {
 }
 
 /* Conference Deadlines page (ccfddl-inspired) */
+.ddl-back-wrap {
+  margin: 0 0 14px;
+}
+
 .ddl-panel {
   padding-top: 24px;
 }
@@ -725,7 +729,8 @@ a:hover {
 }
 
 .ddl-timeline-viewport {
-  overflow-x: auto;
+  overflow: auto;
+  max-height: 460px;
   padding-bottom: 4px;
 }
 
@@ -734,7 +739,6 @@ a:hover {
   border: 1px solid rgba(216, 212, 202, 0.85);
   border-radius: 10px;
   background: #ffffff;
-  overflow: hidden;
 }
 
 .ddl-tl-row {
@@ -749,6 +753,9 @@ a:hover {
 }
 
 .ddl-tl-axis-row {
+  position: sticky;
+  top: 0;
+  z-index: 5;
   background: #f7f4ee;
   border-bottom: 1px solid var(--line);
 }

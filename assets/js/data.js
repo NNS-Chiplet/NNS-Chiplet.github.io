@@ -136,15 +136,21 @@ window.SiteData = {
         cnPath: "./Articles/for_learning/AXI.html",
         summary: "An interactive primer on AXI4, covering its five channels, handshake and backpressure, bursts, DMA workflows, coherency, NoC ordering, and throughput."
       },
+      {
+        title: "Conference Deadlines Tracker",
+        htmlPath: "./Articles/for_learning/deadlines.html",
+        actionLabel: "Open tracker",
+        summary: "Live countdowns and rolling timeline for architecture, networking, systems, and EDA conferences."
+      },
     ],
   },
-  // Manually configured conference deadlines for deadlines.html (inspired by ccfddl.com)
+  // Manually configured conference deadlines for Articles/for_learning/deadlines.html (inspired by ccfddl.com)
   // Supported fields per item:
   //   title: short name (e.g., "MICRO")
   //   fullName: full conference title
   //   year: conference year (number or string)
   //   cycle: optional submission cycle label for multi-cycle venues (e.g., "Spring", "Fall")
-  //   category: domain tag (e.g., "ARCH", "NET", "EDA")
+  //   category: domain tag (e.g., "ARCH", "NET", "EDA", "SYS")
   //   rank: CCF rank or custom tag (e.g., "CCF A", "CCF B", "CCF C", "Other")
   //   deadline: "YYYY-MM-DD HH:MM:SS" or "TBD"
   //   abstractDeadline: optional "YYYY-MM-DD HH:MM:SS"
@@ -156,8 +162,53 @@ window.SiteData = {
   //   date: conference dates (e.g., "Oct 2027")
   //   place: conference location
   //   link: official CFP / website URL
-  //   note: optional note (e.g., cycle info or reminder)
+  //   note: optional note (e.g., cycle info, page limit, or reminder)
   deadlines: [
+    // --- January ---
+    {
+      title: "HPDC",
+      fullName: "ACM International Symposium on High-Performance Parallel and Distributed Computing",
+      year: 2027,
+      category: "SYS",
+      rank: "CCF B",
+      deadline: "TBD",
+      lastDeadline: "2026-01-20 23:59:59",
+      timezone: "AoE",
+      date: "Jun 2027",
+      place: "TBD",
+      link: "https://www.hpdc.org/",
+      note: "12 pages — CFP TBD, projected from past cycle"
+    },
+    {
+      title: "CF",
+      fullName: "ACM International Conference on Computing Frontiers",
+      year: 2027,
+      category: "ARCH",
+      rank: "CCF C",
+      deadline: "TBD",
+      lastDeadline: "2026-01-31 23:59:59",
+      timezone: "AoE",
+      date: "May 2027",
+      place: "TBD",
+      link: "https://www.computingfrontiers.org/",
+      note: "Full 8 pages (excl. refs), short 4 pages (incl. refs)"
+    },
+    {
+      title: "GLSVLSI",
+      fullName: "ACM Great Lakes Symposium on VLSI",
+      year: 2027,
+      category: "EDA",
+      rank: "CCF C",
+      deadline: "TBD",
+      lastDeadline: "2026-01-31 23:59:59",
+      lastNotification: "2026-03-31",
+      timezone: "AoE",
+      date: "Jun 2027",
+      place: "TBD",
+      link: "https://www.glsvlsi.org/",
+      note: "VLSI & chiplet-adjacent symposium (projected from past cycle)"
+    },
+    // --- February ---
     {
       title: "SIGCOMM",
       fullName: "ACM SIGCOMM Conference",
@@ -171,6 +222,116 @@ window.SiteData = {
       place: "Bangkok, Thailand",
       link: "https://conferences.sigcomm.org/",
       note: "Single submission cycle per year (unified hard deadline)"
+    },
+    {
+      title: "SPAA",
+      fullName: "ACM Symposium on Parallelism in Algorithms and Architectures",
+      year: 2027,
+      category: "ARCH",
+      rank: "CCF B",
+      deadline: "TBD",
+      lastAbstractDeadline: "2026-02-08 23:59:59",
+      lastDeadline: "2026-02-11 23:59:59",
+      timezone: "AoE",
+      date: "Jul 2027",
+      place: "TBD",
+      link: "https://spaa.acm.org/",
+      note: "10 pages — projected from past AoE schedule"
+    },
+    // --- March ---
+    {
+      title: "ISLPED",
+      fullName: "IEEE/ACM International Symposium on Low Power Electronics and Design",
+      year: 2027,
+      category: "EDA",
+      rank: "CCF C",
+      deadline: "TBD",
+      lastDeadline: "2026-03-04 23:59:59",
+      lastNotification: "2026-05-13",
+      timezone: "AoE",
+      date: "Aug 2027",
+      place: "TBD",
+      link: "https://islped.org/",
+      note: "Projected from past cycle"
+    },
+    {
+      title: "HPCC",
+      fullName: "IEEE International Conference on High Performance Computing and Communications",
+      year: 2027,
+      category: "SYS",
+      rank: "CCF C",
+      deadline: "TBD",
+      lastDeadline: "2026-03-23 23:59:59",
+      lastNotification: "2026-04-22",
+      timezone: "AoE",
+      date: "Dec 2027",
+      place: "TBD",
+      link: "https://www.ieee-hpcc.org/",
+      note: "Projected from past cycle"
+    },
+    {
+      title: "CODES+ISSS",
+      fullName: "International Conference on Hardware/Software Co-design and System Synthesis (ESWEEK)",
+      year: 2027,
+      category: "EDA",
+      rank: "CCF B",
+      deadline: "TBD",
+      lastAbstractDeadline: "2026-03-23 23:59:59",
+      lastDeadline: "2026-03-30 23:59:59",
+      lastNotification: "2026-07-10",
+      timezone: "AoE",
+      date: "Oct 2027",
+      place: "TBD",
+      link: "https://esweek.org/",
+      note: "≤ 20 pages in ACM Transactions one-column format (ESWEEK)"
+    },
+    {
+      title: "CASES",
+      fullName: "International Conference on Compilers, Architectures, and Synthesis for Embedded Systems (ESWEEK)",
+      year: 2027,
+      category: "ARCH",
+      rank: "CCF C",
+      deadline: "TBD",
+      lastAbstractDeadline: "2026-03-23 23:59:59",
+      lastDeadline: "2026-03-30 23:59:59",
+      lastNotification: "2026-07-10",
+      timezone: "AoE",
+      date: "Oct 2027",
+      place: "TBD",
+      link: "https://esweek.org/",
+      note: "≤ 20 pages in ACM Transactions one-column format (ESWEEK)"
+    },
+    // --- April ---
+    {
+      title: "SC",
+      fullName: "International Conference for High Performance Computing, Networking, Storage, and Analysis",
+      year: 2027,
+      category: "SYS",
+      rank: "CCF A",
+      abstractDeadline: "2027-03-25 23:59:59",
+      deadline: "2027-04-01 23:59:59",
+      notification: "2027-07-01",
+      timezone: "AoE",
+      date: "Nov 14–19, 2027",
+      place: "Denver, CO, USA",
+      link: "https://sc27.supercomputing.org/",
+      note: "Official SC27 technical papers schedule"
+    },
+    {
+      title: "ASAP",
+      fullName: "IEEE International Conference on Application-Specific Systems, Architectures, and Processors",
+      year: 2027,
+      category: "ARCH",
+      rank: "CCF C",
+      deadline: "TBD",
+      lastAbstractDeadline: "2026-03-29 23:59:59",
+      lastDeadline: "2026-04-05 23:59:59",
+      lastNotification: "2026-05-13",
+      timezone: "AoE",
+      date: "Jul 2027",
+      place: "TBD",
+      link: "https://www.asap-conference.org/",
+      note: "Projected from past cycle"
     },
     {
       title: "MICRO",
@@ -238,6 +399,149 @@ window.SiteData = {
       link: "https://www.usenix.org/conferences/byname/180",
       note: "Spring submission cycle — projected from NSDI 2027 Spring DDL"
     },
+    // --- May ---
+    {
+      title: "EuroSys",
+      fullName: "European Conference on Computer Systems",
+      year: 2028,
+      cycle: "Spring",
+      category: "SYS",
+      rank: "CCF A",
+      deadline: "TBD",
+      lastAbstractDeadline: "2026-05-07 23:59:59",
+      lastDeadline: "2026-05-14 23:59:59",
+      lastNotification: "2026-08-21",
+      timezone: "AoE",
+      date: "Spring 2028",
+      place: "TBD",
+      link: "https://www.eurosys.org/",
+      note: "Spring submission cycle — projected from EuroSys 2027 Spring DDL"
+    },
+    {
+      title: "HotI",
+      fullName: "IEEE Symposium on High-Performance Interconnects",
+      year: 2027,
+      category: "NET",
+      rank: "CCF C",
+      deadline: "TBD",
+      lastAbstractDeadline: "2026-05-08 23:59:59",
+      lastDeadline: "2026-05-20 23:59:59",
+      lastNotification: "2026-06-19",
+      timezone: "AoE",
+      date: "Aug 2027",
+      place: "TBD",
+      link: "https://hoti.org/",
+      note: "6–8 pages — interconnect-focused symposium"
+    },
+    {
+      title: "NOCS",
+      fullName: "ACM/IEEE International Symposium on Networks-on-Chip",
+      year: 2027,
+      category: "ARCH",
+      rank: "CCF C",
+      deadline: "TBD",
+      lastAbstractDeadline: "2026-05-14 23:59:59",
+      lastDeadline: "2026-05-21 23:59:59",
+      lastNotification: "2026-07-23",
+      timezone: "AoE",
+      date: "Oct 2027",
+      place: "TBD",
+      link: "https://www.nocsymposium.org/",
+      note: "8 double-column ACM (sigconf) — check active cycle schedule"
+    },
+    // --- June ---
+    {
+      title: "HiPEAC",
+      fullName: "International Conference on High Performance and Embedded Architectures and Compilers",
+      year: 2028,
+      category: "ARCH",
+      rank: "CCF B",
+      deadline: "TBD",
+      lastDeadline: "2026-06-01 23:59:59",
+      timezone: "AoE",
+      date: "Jan 2028",
+      place: "TBD",
+      link: "https://www.hipeac.net/",
+      note: "ACM TACO journal-first / conference track"
+    },
+    {
+      title: "ICCD",
+      fullName: "IEEE International Conference on Computer Design",
+      year: 2027,
+      category: "ARCH",
+      rank: "CCF B",
+      deadline: "TBD",
+      lastAbstractDeadline: "2026-06-03 23:59:59",
+      lastDeadline: "2026-06-10 23:59:59",
+      lastNotification: "2026-08-17",
+      timezone: "AoE",
+      date: "Nov 2027",
+      place: "TBD",
+      link: "https://www.iccd-conf.com/",
+      note: "Projected from ICCD 2026 DDL"
+    },
+    {
+      title: "ICA3PP",
+      fullName: "International Conference on Algorithms and Architectures for Parallel Processing",
+      year: 2027,
+      category: "SYS",
+      rank: "CCF C",
+      deadline: "TBD",
+      lastDeadline: "2026-06-24 23:59:59",
+      lastNotification: "2026-07-24",
+      timezone: "AoE",
+      date: "Oct 2027",
+      place: "TBD",
+      link: "https://www.ica3pp.org/",
+      note: "Projected from past cycle"
+    },
+    // --- July ---
+    {
+      title: "HOT CHIPS",
+      fullName: "Hot Chips: A Symposium on High Performance Chips",
+      year: 2027,
+      category: "ARCH",
+      rank: "CCF B",
+      deadline: "TBD",
+      lastDeadline: "2026-07-01 23:59:59",
+      lastNotification: "2026-07-21",
+      timezone: "AoE",
+      date: "Aug 2027",
+      place: "TBD",
+      link: "https://hotchips.org/",
+      note: "Industry & silicon showcase symposium (projected from list)"
+    },
+    {
+      title: "HiPC",
+      fullName: "IEEE International Conference on High Performance Computing, Data, and Analytics",
+      year: 2027,
+      category: "SYS",
+      rank: "CCF C",
+      deadline: "TBD",
+      lastAbstractDeadline: "2026-07-01 23:59:59",
+      lastDeadline: "2026-07-08 23:59:59",
+      lastNotification: "2026-10-25",
+      timezone: "AoE",
+      date: "Dec 2027",
+      place: "TBD",
+      link: "https://hipc.org/",
+      note: "Projected from past cycle"
+    },
+    {
+      title: "ASP-DAC",
+      fullName: "Asia and South Pacific Design Automation Conference",
+      year: 2027,
+      category: "EDA",
+      rank: "CCF C",
+      abstractDeadline: "2026-07-11 23:59:59",
+      deadline: "2026-07-18 23:59:59",
+      notification: "2026-09-04",
+      timezone: "AoE",
+      date: "Jan 25–28, 2027",
+      place: "Tokyo, Japan",
+      link: "https://www.aspdac.com/",
+      note: "ASP-DAC 2027 cycle ended — next cycle projected from last DDL"
+    },
     {
       title: "HPCA",
       fullName: "IEEE International Symposium on High-Performance Computer Architecture",
@@ -254,6 +558,7 @@ window.SiteData = {
       link: "https://hpca-conf.org/",
       note: "HPCA 2028 CFP TBD — projected from HPCA 2027 DDL"
     },
+    // --- September ---
     {
       title: "ASPLOS",
       fullName: "ACM International Conference on Architectural Support for Programming Languages and Operating Systems",
@@ -289,6 +594,66 @@ window.SiteData = {
       note: "Fall submission cycle — projected from NSDI 2027 Fall DDL"
     },
     {
+      title: "DATE",
+      fullName: "Design, Automation & Test in Europe",
+      year: 2027,
+      category: "EDA",
+      rank: "CCF B",
+      abstractDeadline: "2026-09-13 23:59:59",
+      deadline: "2026-09-20 23:59:59",
+      notification: "2026-11-23",
+      timezone: "AoE",
+      date: "Mar 22–24, 2027",
+      place: "Dresden, Germany",
+      link: "https://www.date-conference.com/",
+      note: "DATE 2027 cycle ended — next cycle projected from last DDL"
+    },
+    {
+      title: "EuroSys",
+      fullName: "European Conference on Computer Systems",
+      year: 2028,
+      cycle: "Fall",
+      category: "SYS",
+      rank: "CCF A",
+      deadline: "TBD",
+      lastAbstractDeadline: "2026-09-17 23:59:59",
+      lastDeadline: "2026-09-24 23:59:59",
+      lastNotification: "2027-01-29",
+      timezone: "AoE",
+      date: "Spring 2028",
+      place: "TBD",
+      link: "https://www.eurosys.org/",
+      note: "Fall submission cycle — projected from EuroSys 2027 Fall DDL"
+    },
+    // --- October ---
+    {
+      title: "ISCAS",
+      fullName: "IEEE International Symposium on Circuits and Systems",
+      year: 2027,
+      category: "EDA",
+      rank: "CCF C",
+      deadline: "2026-10-15 23:59:59",
+      timezone: "AoE",
+      date: "May 2027",
+      place: "TBD",
+      link: "https://ieee-cas.org/",
+      note: "ISCAS 2027 cycle ended — next cycle projected from past DDL"
+    },
+    {
+      title: "RTAS",
+      fullName: "IEEE Real-Time and Embedded Technology and Applications Symposium",
+      year: 2027,
+      category: "SYS",
+      rank: "CCF B",
+      deadline: "2026-10-26 23:59:59",
+      timezone: "AoE",
+      date: "May 2027",
+      place: "TBD",
+      link: "https://rtas.org/",
+      note: "RTAS 2027 cycle ended — next cycle projected from past DDL"
+    },
+    // --- November ---
+    {
       title: "ISCA",
       fullName: "ACM/IEEE International Symposium on Computer Architecture",
       year: 2027,
@@ -317,6 +682,34 @@ window.SiteData = {
       place: "San Jose, CA, USA",
       link: "https://www.dac.com/",
       note: "DAC 2027 cycle ended — next cycle projected from last DDL"
+    },
+    // --- December ---
+    {
+      title: "CCGRID",
+      fullName: "IEEE/ACM International Symposium on Cluster, Cloud and Internet Computing",
+      year: 2027,
+      category: "SYS",
+      rank: "CCF C",
+      deadline: "2026-12-10 23:59:59",
+      timezone: "AoE",
+      date: "May 2027",
+      place: "TBD",
+      link: "https://ccgrid-conference.org/",
+      note: "CCGRID 2027 cycle ended — next cycle projected from past DDL"
+    },
+    // --- TBD / Discontinued ---
+    {
+      title: "USENIX ATC",
+      fullName: "USENIX Annual Technical Conference",
+      year: "",
+      category: "SYS",
+      rank: "CCF A",
+      deadline: "TBD",
+      timezone: "AoE",
+      date: "TBD",
+      place: "TBD",
+      link: "https://www.usenix.org/conferences/byname/131",
+      note: "5 or 11 pages — check USENIX announcements for current conference status"
     }
   ]
 };

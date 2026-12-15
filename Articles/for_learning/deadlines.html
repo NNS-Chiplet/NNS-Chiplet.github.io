@@ -3,20 +3,20 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Deadlines | NNS-Chiplet</title>
-    <meta name="description" content="Conference submission deadline countdowns tracked by the NNS-Chiplet team." />
+    <title>Conference Deadlines | NNS-Chiplet</title>
+    <meta name="description" content="Conference submission deadline countdowns and timelines tracked by the NNS-Chiplet team." />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600;700&family=Literata:opsz,wght@7..72,500;7..72,700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="./assets/css/style.css" />
+    <link rel="stylesheet" href="../../assets/css/style.css" />
   </head>
   <body data-page="deadlines">
     <header class="site-header">
       <div class="wrap nav-wrap">
-        <a class="brand" href="./index.html">
+        <a class="brand" href="../../index.html">
           <span class="brand-mark">NC</span>
           <span class="brand-text">
             <strong>NNS-Chiplet</strong>
@@ -24,10 +24,9 @@
           </span>
         </a>
         <nav class="main-nav" aria-label="主导航">
-          <a href="./people.html">People</a>
-          <a href="./publications.html">Publications</a>
-          <a href="./articles.html">Articles</a>
-          <a href="./deadlines.html" aria-current="page">Deadlines</a>
+          <a href="../../people.html">People</a>
+          <a href="../../publications.html">Publications</a>
+          <a href="../../articles.html" aria-current="page">Articles</a>
         </nav>
       </div>
     </header>
@@ -35,10 +34,13 @@
     <main class="subpage-main">
       <section class="subpage-hero">
         <div class="wrap">
-          <p class="eyebrow">Schedule</p>
+          <p class="ddl-back-wrap">
+            <a class="article-btn" href="../../articles.html">← Back to Articles</a>
+          </p>
+          <p class="eyebrow">For Learning · Schedule</p>
           <h1>Conference Deadlines</h1>
           <p class="lead">
-            Live countdowns for target conferences configured in <code>assets/js/data.js</code>. Deadlines are shown in both your local timezone and the conference timezone (AoE = UTC-12).
+            Live countdowns and rolling timelines for target conferences configured in <code>assets/js/data.js</code>. Deadlines are shown in both your local timezone and the conference timezone (AoE = UTC-12).
           </p>
           <div id="ddl-clock" class="ddl-clock-bar" aria-live="off"></div>
         </div>
@@ -107,7 +109,7 @@
       </div>
     </footer>
 
-    <script src="./assets/js/data.js"></script>
-    <script src="./assets/js/site.js"></script>
+    <script src="../../assets/js/data.js"></script>
+    <script src="../../assets/js/site.js"></script>
   </body>
 </html>

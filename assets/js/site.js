@@ -399,7 +399,7 @@
       var rawLink = document.createElement("a");
       rawLink.className = "article-btn";
       rawLink.href = articleUrl;
-      rawLink.textContent = "Read article";
+      rawLink.textContent = article.actionLabel || "Read article";
       actions.appendChild(rawLink);
     }
 
