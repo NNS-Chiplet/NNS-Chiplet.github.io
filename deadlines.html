@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Deadlines | NNS-Chiplet</title>
+    <meta name="description" content="Conference submission deadline countdowns tracked by the NNS-Chiplet team." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600;700&family=Literata:opsz,wght@7..72,500;7..72,700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./assets/css/style.css" />
+  </head>
+  <body data-page="deadlines">
+    <header class="site-header">
+      <div class="wrap nav-wrap">
+        <a class="brand" href="./index.html">
+          <span class="brand-mark">NC</span>
+          <span class="brand-text">
+            <strong>NNS-Chiplet</strong>
+            <small>Networking for the Future of Chips</small>
+          </span>
+        </a>
+        <nav class="main-nav" aria-label="主导航">
+          <a href="./people.html">People</a>
+          <a href="./publications.html">Publications</a>
+          <a href="./articles.html">Articles</a>
+          <a href="./deadlines.html" aria-current="page">Deadlines</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="subpage-main">
+      <section class="subpage-hero">
+        <div class="wrap">
+          <p class="eyebrow">Schedule</p>
+          <h1>Conference Deadlines</h1>
+          <p class="lead">
+            Live countdowns for target conferences configured in <code>assets/js/data.js</code>. Deadlines are shown in both your local timezone and the conference timezone (AoE = UTC-12).
+          </p>
+          <div id="ddl-clock" class="ddl-clock-bar" aria-live="off"></div>
+        </div>
+      </section>
+
+      <section class="panel ddl-panel">
+        <div class="wrap">
+          <div id="ddl-controls" class="ddl-toolbar">
+            <div class="ddl-filter-row">
+              <div class="ddl-filter-group">
+                <span class="ddl-filter-label">Domain</span>
+                <div id="ddl-category-filters" class="ddl-pill-group"></div>
+              </div>
+              <div class="ddl-filter-group">
+                <span class="ddl-filter-label">Rank</span>
+                <div id="ddl-rank-filters" class="ddl-pill-group"></div>
+              </div>
+            </div>
+            <div class="ddl-search-row">
+              <input
+                id="ddl-search"
+                class="ddl-search-input"
+                type="search"
+                placeholder="Search conference name, full title, location, or note..."
+                aria-label="Search conferences"
+              />
+              <label class="ddl-toggle">
+                <input id="ddl-show-estimated" type="checkbox" checked />
+                <span>Show estimated (past DDL)</span>
+              </label>
+              <span id="ddl-summary" class="ddl-summary"></span>
+            </div>
+          </div>
+
+          <section id="ddl-timeline-card" class="ddl-timeline-card" aria-label="Deadline timeline">
+            <div class="ddl-timeline-header">
+              <div>
+                <h2 class="ddl-timeline-title">Deadline Timeline</h2>
+                <div class="ddl-timeline-legend">
+                  <span class="ddl-legend-item"><i class="ddl-dot ddl-dot--confirmed"></i>Confirmed DDL</span>
+                  <span class="ddl-legend-item"><i class="ddl-dot ddl-dot--estimated"></i>Estimated (past DDL +1y)</span>
+                  <span class="ddl-legend-item"><i class="ddl-dot ddl-dot--abstract"></i>Abstract DDL</span>
+                  <span class="ddl-legend-item"><i class="ddl-dot ddl-dot--notif"></i>Notification</span>
+                  <span class="ddl-legend-item"><i class="ddl-dot ddl-dot--today"></i>Today</span>
+                </div>
+              </div>
+              <div id="ddl-timeline-ranges" class="ddl-pill-group" role="group" aria-label="Timeline window">
+                <button type="button" class="ddl-pill" data-range="6">6M</button>
+                <button type="button" class="ddl-pill is-active" data-range="12" aria-pressed="true">1Y</button>
+                <button type="button" class="ddl-pill" data-range="18">18M</button>
+              </div>
+            </div>
+            <div id="ddl-timeline" class="ddl-timeline-viewport"></div>
+          </section>
+
+          <div id="deadlines-list" class="ddl-list"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-grid">
+        <p><strong>NNS-Chiplet</strong></p>
+        <p><span id="copyright-year"></span> All rights reserved.</p>
+        <p class="footer-muted">Last updated: <span id="last-modified"></span></p>
+      </div>
+    </footer>
+
+    <script src="./assets/js/data.js"></script>
+    <script src="./assets/js/site.js"></script>
+  </body>
+</html>
