@@ -1,0 +1,1016 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>A Survey of NoC Research Tools (44 Tools)</title>
+    <meta name="description" content="An interactive survey of 44 open-source and commercial tools for Network-on-Chip (NoC) and chiplet interconnect research, featuring an interactive ecosystem relationship graph, faceted filtering, side-by-side comparison, and CSV export." />
+    <style>
+      :root {
+        --bg: #f6f2ea;
+        --paper: #fffdf8;
+        --ink: #1f2328;
+        --muted: #5f6672;
+        --line: #d9d2c6;
+        --accent: #8d2646;
+        --accent-soft: #f9f4ef;
+        --accent-tint: #f5e6eb;
+        --teal: #1d5d66;
+        --teal-bg: #eaf3f4;
+        --amber: #b35c1e;
+        --slate: #6d7682;
+        --shadow: 0 12px 32px rgba(31, 35, 40, 0.08);
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: Georgia, "Times New Roman", serif;
+        color: var(--ink);
+        background: linear-gradient(180deg, #f7f4ee 0%, #f3ede3 100%);
+        line-height: 1.7;
+      }
+      main {
+        width: min(1180px, calc(100vw - 32px));
+        margin: 28px auto;
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        box-shadow: var(--shadow);
+        padding: 32px 30px 40px;
+      }
+      a { color: var(--accent); text-underline-offset: 3px; }
+      .article-topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 1.25rem;
+      }
+      .jump-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.45rem 0.85rem;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: #fff;
+        color: var(--accent);
+        font-size: 0.92rem;
+        font-weight: 700;
+        text-decoration: none;
+      }
+      .jump-button:hover { text-decoration: none; background: var(--accent-soft); }
+      .lang-switch {
+        display: inline-flex;
+        align-items: center;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: #fff;
+        padding: 2px;
+        gap: 2px;
+      }
+      .lang-switch a,
+      .lang-switch span {
+        padding: 0.3rem 0.75rem;
+        border-radius: 999px;
+        font-size: 0.86rem;
+        font-weight: 700;
+        text-decoration: none;
+      }
+      .lang-switch a { color: var(--muted); }
+      .lang-switch a:hover { color: var(--accent); background: var(--accent-soft); }
+      .lang-switch .active { background: var(--accent); color: #fff; }
+      .hero-head {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        margin-bottom: 1rem;
+      }
+      .eyebrow {
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        color: var(--accent);
+        font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+        font-size: 0.8rem;
+        font-weight: 700;
+        margin-bottom: 0.25rem;
+      }
+      h1, h2 {
+        font-family: "Times New Roman", Georgia, serif;
+        line-height: 1.2;
+      }
+      h1 {
+        margin: 0 0 8px;
+        font-size: clamp(1.95rem, 3.8vw, 2.75rem);
+      }
+      .lead {
+        margin: 0;
+        color: var(--muted);
+        max-width: 72ch;
+        font-size: 1.03rem;
+      }
+      .export-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+      button, input, select {
+        font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+        color: var(--ink);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: #fff;
+        max-width: 100%;
+      }
+      button {
+        padding: 7px 14px;
+        border-radius: 999px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: border-color 0.15s, background 0.15s, color 0.15s;
+      }
+      button:hover:not(:disabled) {
+        border-color: var(--accent);
+        color: var(--accent);
+        background: var(--accent-soft);
+      }
+      button.primary, button.is-active {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fff;
+      }
+      button.primary:hover, button.is-active:hover {
+        background: #751e39;
+        border-color: #751e39;
+        color: #fff;
+      }
+      button:disabled { opacity: 0.45; cursor: default; }
+      select, input[type="search"] { padding: 8px 11px; font-size: 0.9rem; }
+      input[type="search"]:focus, select:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(141, 38, 70, 0.12);
+      }
+      input[type="checkbox"] { accent-color: var(--accent); }
+      code {
+        font-family: "IBM Plex Mono", Consolas, monospace;
+        font-size: 0.88em;
+        background: #fff;
+        border: 1px solid #e4d8cc;
+        padding: 1px 5px;
+        border-radius: 4px;
+      }
+
+      /* Ecosystem Relationship Graph */
+      .graph-panel {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 18px 20px;
+        margin: 18px 0;
+      }
+      .graph-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 12px;
+      }
+      .graph-title { margin: 0 0 4px; font-size: 1.24rem; color: var(--ink); }
+      .graph-sub {
+        margin: 0;
+        font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+        font-size: 0.85rem;
+        color: var(--muted);
+      }
+      .edge-filters { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+      .edge-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; font-size: 0.78rem; }
+      .edge-swatch { width: 12px; height: 3px; border-radius: 2px; display: inline-block; }
+      .edge-swatch--integrates { background: var(--accent); }
+      .edge-swatch--feeds { background: var(--teal); }
+      .edge-swatch--simulates { background: var(--amber); }
+      .edge-swatch--peer { border-top: 2px dashed var(--slate); height: 0; }
+      .graph-scroll {
+        overflow-x: auto;
+        border: 1px solid #e8e1d7;
+        border-radius: 12px;
+        background: #fffdf9;
+      }
+      #rel-svg {
+        display: block;
+        width: 100%;
+        min-width: 1020px;
+        height: auto;
+        user-select: none;
+        font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+      }
+      .g-col-hdr { font-size: 11.5px; font-weight: 700; fill: var(--muted); letter-spacing: 0.03em; }
+      .g-edge {
+        fill: none;
+        stroke-width: 1.5;
+        opacity: 0.25;
+        transition: opacity 0.16s ease, stroke-width 0.16s ease;
+        pointer-events: none;
+      }
+      .g-edge--integrates { stroke: var(--accent); }
+      .g-edge--feeds { stroke: var(--teal); }
+      .g-edge--simulates { stroke: var(--amber); }
+      .g-edge--peer { stroke: var(--slate); stroke-dasharray: 4 3; }
+      .g-edge.is-hidden { opacity: 0 !important; }
+      .g-edge.is-dim { opacity: 0.05; }
+      .g-edge.is-active { opacity: 0.92; stroke-width: 2.4; }
+      .g-node { cursor: pointer; transition: opacity 0.16s ease; }
+      .g-node rect {
+        rx: 8;
+        ry: 8;
+        fill: #ffffff;
+        stroke: #cfc6b8;
+        stroke-width: 1.25;
+        transition: fill 0.15s, stroke 0.15s, stroke-width 0.15s;
+      }
+      .g-node text { font-size: 11.5px; font-weight: 600; fill: var(--ink); pointer-events: none; }
+      .g-node:hover rect { stroke: var(--accent); stroke-width: 1.8; fill: var(--accent-soft); }
+      .g-node.is-dim { opacity: 0.22; }
+      .g-node.is-filtered-out { opacity: 0.32; }
+      .g-node.is-neighbor rect { stroke: var(--teal); stroke-width: 1.8; fill: var(--teal-bg); }
+      .g-node.is-selected rect { stroke: var(--accent); stroke-width: 2.3; fill: var(--accent-tint); }
+      .g-node.is-selected text { fill: var(--accent); font-weight: 700; }
+      .graph-inspector {
+        margin-top: 12px;
+        padding: 12px 14px;
+        border-radius: 10px;
+        background: var(--accent-soft);
+        border: 1px solid #e7ddd2;
+        font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+        font-size: 0.86rem;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .inspector-main { flex: 1 1 520px; min-width: 0; }
+      .inspector-rel-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+      .rel-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 3px 9px;
+        border-radius: 999px;
+        font-size: 0.76rem;
+        font-weight: 600;
+        background: #fff;
+        border: 1px solid var(--line);
+        color: var(--ink);
+        cursor: pointer;
+      }
+      .rel-chip:hover { border-color: var(--accent); color: var(--accent); }
+      .rel-chip--integrates { border-color: rgba(141, 38, 70, 0.45); color: var(--accent); }
+      .rel-chip--feeds { border-color: rgba(29, 93, 102, 0.45); color: var(--teal); }
+      .rel-chip--simulates { border-color: rgba(179, 92, 30, 0.45); color: var(--amber); }
+      .rel-chip--peer { border-style: dashed; border-color: rgba(109, 118, 130, 0.6); color: var(--slate); }
+
+      /* Controls & Cards */
+      .control-panel {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 18px 20px;
+        margin: 18px 0 14px;
+      }
+      #q { width: 100%; margin-bottom: 12px; }
+      #filters {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+      #filters label {
+        display: grid;
+        gap: 4px;
+        font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+      .preset-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+        padding-top: 12px;
+        border-top: 1px solid #ebe4db;
+      }
+      .preset-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+      #count {
+        font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+        font-size: 0.88rem;
+        font-weight: 700;
+        color: var(--accent);
+      }
+      details.scope-box {
+        margin: 14px 0 18px;
+        padding: 12px 16px;
+        border-left: 4px solid var(--accent);
+        background: var(--accent-soft);
+        border-radius: 8px;
+        font-size: 0.94rem;
+      }
+      details.scope-box summary { cursor: pointer; color: var(--accent); font-weight: 700; }
+      details.scope-box ul { margin: 10px 0 2px; padding-left: 1.25rem; }
+      details.scope-box li { margin: 4px 0; color: var(--ink); }
+      #compare {
+        margin: 16px 0 20px;
+        padding: 16px 18px;
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        overflow-x: auto;
+      }
+      #compare h2 { margin: 0 0 12px; font-size: 1.2rem; color: var(--ink); }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+        font-size: 0.88rem;
+        line-height: 1.55;
+        border: 1px solid var(--line);
+      }
+      th, td {
+        padding: 9px 11px;
+        border: 1px solid var(--line);
+        text-align: left;
+        vertical-align: top;
+      }
+      th { background: var(--accent-soft); min-width: 118px; white-space: nowrap; font-weight: 700; }
+      td { min-width: 195px; }
+      #list { display: grid; gap: 12px; }
+      .tool-card {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 16px 18px;
+        transition: border-color 0.15s, box-shadow 0.2s;
+      }
+      .tool-card:hover {
+        border-color: #c5b8a8;
+        box-shadow: 0 6px 18px rgba(31, 35, 40, 0.06);
+      }
+      .tool-card.is-selected { border-color: var(--accent); background: #fffbfd; }
+      .tool-card.is-flash { box-shadow: 0 0 0 3px rgba(141, 38, 70, 0.28); border-color: var(--accent); }
+      .tool-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 8px;
+      }
+      .tool-head-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+      .tool-name {
+        font-family: "Times New Roman", Georgia, serif;
+        font-size: 1.22rem;
+        font-weight: 700;
+        color: var(--ink);
+        margin: 0;
+      }
+      .graph-jump-btn {
+        padding: 3px 10px;
+        font-size: 0.76rem;
+        background: var(--teal-bg);
+        border-color: rgba(29, 93, 102, 0.35);
+        color: var(--teal);
+      }
+      .graph-jump-btn:hover { background: var(--teal); border-color: var(--teal); color: #fff; }
+      .compare-check {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 3px 10px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: var(--accent-soft);
+        font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--ink);
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      .compare-check input { margin: 0; }
+      .tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+      .tag {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 6px;
+        font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+        font-size: 0.76rem;
+        font-weight: 600;
+        background: var(--teal-bg);
+        color: var(--teal);
+      }
+      .tag.tag-layer { background: var(--accent-tint); color: var(--accent); }
+      .tool-desc { margin: 0 0 8px; font-size: 0.98rem; color: var(--ink); }
+      .tool-meta {
+        margin: 0 0 8px;
+        font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+        font-size: 0.84rem;
+        color: var(--muted);
+      }
+      .tool-rels {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+        margin: 0 0 8px;
+        font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+        font-size: 0.78rem;
+        color: var(--muted);
+      }
+      .tool-links {
+        display: flex;
+        gap: 14px;
+        flex-wrap: wrap;
+        font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+        font-size: 0.86rem;
+        font-weight: 600;
+      }
+      .tool-links a { text-decoration: none; }
+      .tool-links a:hover { text-decoration: underline; }
+      .empty-state {
+        padding: 28px;
+        text-align: center;
+        border: 1px dashed var(--line);
+        border-radius: 14px;
+        color: var(--muted);
+        background: #fff;
+      }
+      .rule { border: 0; border-top: 1px solid var(--line); margin: 1.8rem 0 1.2rem; }
+      .signature { color: var(--muted); text-align: right; margin: 6px 0; font-size: 0.96rem; }
+      @media (max-width: 720px) {
+        main { padding: 20px 16px 28px; margin: 16px auto; }
+        .control-panel, .graph-panel, .tool-card { padding: 14px; }
+      }
+      @media print {
+        body { background: #fff; }
+        main { width: 100%; margin: 0; border: 0; box-shadow: none; padding: 0; }
+        .article-topbar, .export-actions, .control-panel, .compare-check, .graph-jump-btn, .edge-filters { display: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="article-topbar">
+        <a class="jump-button" href="../../articles.html">← Back to Articles</a>
+        <div class="lang-switch" role="group" aria-label="Language switcher">
+          <span class="active" aria-current="page">English</span>
+          <a href="./NoC-Atlas.html" lang="zh-CN">中文</a>
+        </div>
+      </div>
+
+      <div class="hero-head">
+        <div>
+          <div class="eyebrow">Tool Survey · 44 Tools</div>
+          <h1>A Survey of NoC Research Tools</h1>
+          <p class="lead">An interactive catalog of 44 open-source and commercial tools spanning chiplet DSE, trace replay, analytical power modeling, packet/cycle-level simulation, synthesizable RTL generation and verification, and physical synthesis / signoff STA—complete with an ecosystem relationship graph and 4-way comparison.</p>
+        </div>
+        <div class="export-actions">
+          <button class="primary" id="save" type="button">↓ Download HTML</button>
+          <button id="csv" type="button">↓ Export CSV</button>
+        </div>
+      </div>
+
+      <section class="graph-panel" id="graph-section" aria-label="Tool ecosystem relationship graph">
+        <div class="graph-head">
+          <div>
+            <h2 class="graph-title">Tool Ecosystem Relationship Map</h2>
+            <p class="graph-sub">Hover or click any node to inspect upstream/downstream integrations, data feeds, verification engines, and open-vs-commercial peers. Click a node to jump to its card below.</p>
+          </div>
+          <div class="edge-filters" id="edge-filters" role="group" aria-label="Filter relationship types">
+            <button type="button" class="edge-pill is-active" data-edge="all">All links</button>
+            <button type="button" class="edge-pill" data-edge="integrates"><i class="edge-swatch edge-swatch--integrates"></i>Integrates / Builds On</button>
+            <button type="button" class="edge-pill" data-edge="feeds"><i class="edge-swatch edge-swatch--feeds"></i>Feeds / Frontends</button>
+            <button type="button" class="edge-pill" data-edge="simulates"><i class="edge-swatch edge-swatch--simulates"></i>Simulates / Verifies</button>
+            <button type="button" class="edge-pill" data-edge="peer"><i class="edge-swatch edge-swatch--peer"></i>Peer / Alternative</button>
+          </div>
+        </div>
+        <div class="graph-scroll">
+          <svg id="rel-svg" viewBox="0 0 1170 570" role="img" aria-label="Ecosystem relationship graph of NoC research tools"></svg>
+        </div>
+        <div class="graph-inspector" id="graph-inspector">
+          <div class="inspector-main">Click any tool node above (or the "Graph" button on any tool card) to inspect its exact dependencies, data flows, and architectural peers.</div>
+        </div>
+      </section>
+
+      <div class="control-panel">
+        <input type="search" id="q" placeholder="Search tool, technology, organization, or paper (e.g., VC, chiplet, AMD, AXI, STA)..." aria-label="Search tools" />
+        <div id="filters"></div>
+        <div class="preset-bar">
+          <div class="preset-buttons">
+            <button id="reset" type="button">Reset filters</button>
+            <button id="cpu" type="button">Open-source + CPU + Open flow</button>
+            <button id="chiplet" type="button">Chiplet / Heterogeneous</button>
+            <button id="sta" type="button">STA timing analysis</button>
+            <button id="clear" type="button">Clear compare</button>
+          </div>
+          <div id="count" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <details class="scope-box">
+        <summary>Methodology, Validation Notes &amp; Evidence Boundaries</summary>
+        <ul>
+          <li><strong>Classification &amp; fidelity:</strong> Each tool is grouped by its primary role. "Discrete-Event" describes time advancement while "Cycle-Level" describes modeling fidelity; both can apply simultaneously.</li>
+          <li><strong>License audit updates:</strong> Verified <code>ProNoC</code> (Solderpad SHL-2.1 open-source), <code>DSENT</code> and <code>CONNECT</code> (academic / non-commercial terms—not MIT), <code>OpenPiton</code> (primarily BSD-3-Clause), and <code>FlooNoC</code> (SHL-0.51 hw / Apache-2.0 sw), and expanded the atlas with 7 key ecosystem tools: <code>RapidChiplet</code>, <code>Netrace</code>, <code>ORION 3.0</code>, <code>OpenSMART</code>, <code>ESP</code>, <code>Slang</code>, and <code>sv2v</code>.</li>
+          <li><strong>Hardware &amp; flow:</strong> <code>CPU</code> means a standard workstation suffices; <code>Conditional</code> means trace capture or hardware calibration may require a GPU. "Open" flow indicates core steps run on open-source tools (third-party IP, standard-cell libraries, and PDKs are separate).</li>
+          <li><strong>Data scope:</strong> Compiled from public repositories and published documentation without exhaustive benchmarking or citation audits. External links require network access. "Download HTML" saves the full atlas; "Export CSV" exports only the current filtered rows.</li>
+        </ul>
+      </details>
+
+      <section id="compare" hidden></section>
+      <div id="list"></div>
+
+      <hr class="rule" />
+      <p class="signature">Draft written by GPT-6.3 Astra (2026/12/16)</p>
+      <p class="signature">Polished, validated, and visualized by Gemini 4 Neon (2026/12/16)</p>
+      <p class="signature">Last updated at 2026/12/16</p>
+    </main>
+
+    <script>
+      const rows = [
+        ["BookSim 2.0", "Cycle-Level", "Cycle-Stepped", "Open-Source", "CPU", "Open", "Paper Integration", "BSD-like · C++", "Focused on routing, virtual channels (VCs), buffering, and arbitration saturation throughput; real-program feedback requires external traces (e.g., Netrace) or system models.", "ISPASS 2013; embedded in GPGPU-Sim and RapidChiplet", "booksim/booksim2", "gpgpu-sim/gpgpu-sim_distribution"],
+        ["gem5 Garnet 3.0", "Cycle-Level", "Discrete-Event", "Open-Source", "CPU", "Open", "Paper Industry Integration", "Mostly BSD · C++ / Python", "HeteroGarnet supports chiplets, clock-domain crossings, SerDes, VCs, and cache coherency; full-system configuration is complex.", "DAC 2020; Router.cc includes AMD contributions", "https://www.gem5.org/documentation/general_docs/ruby/heterogarnet/", "gem5/gem5/blob/stable/src/mem/ruby/network/garnet/Router.cc"],
+        ["Noxim", "Cycle-Level", "Discrete-Event", "Open-Source", "CPU", "Open", "Paper", "GPL · SystemC", "Wireless NoC, power estimation, routing exploration, and batch sweeps; energy parameters require process calibration.", "DATE 2016, CCNC 2016", "davidepatti/noxim", "https://doi.org/10.1109/CCNC.2016.7444860"],
+        ["SST Merlin", "Packet / Trans.", "Discrete-Event", "Open-Source", "CPU", "Open", "Lab Integration", "BSD-like · C++ / Python", "Large-scale parallel interconnect topology and VC modeling; hr_router uses a local clock, so on-chip router pipelines require verification.", "Sandia National Labs; SST Elements", "sstsimulator/sst-elements/tree/master/src/sst/elements/merlin"],
+        ["gem5 Simple Network", "Packet / Trans.", "Discrete-Event", "Open-Source", "CPU", "Open", "Integration", "Mostly BSD · C++", "Transports Ruby coherence messages hop-by-hop with bandwidth and buffer constraints while abstracting switch microarchitecture.", "gem5 Ruby integration", "https://www.gem5.org/documentation/general_docs/ruby/interconnection-network/"],
+        ["RapidChiplet", "Analytical", "Analytical Est.", "Open-Source", "CPU", "Open", "Paper Integration", "MIT · Python / C++", "Fast design-space exploration (DSE) toolchain for 2.5D inter-chiplet interconnects (ICIs); pairs rapid latency/throughput proxies with BookSim 2.0 for cycle-level validation.", "ETH Zurich SPCL; chiplet DSE benchmark", "spcl/rapidchiplet"],
+        ["Netrace", "Analytical", "Trace-Driven", "Open-Source", "CPU", "Open", "Paper Integration", "BSD-like · C", "Dependency-tracking NoC packet trace format and reader library captured from full-system PARSEC runs; drives BookSim and chiplet simulators with realistic closed-loop dependencies.", "UT Austin; widely coupled with BookSim", "https://www.cs.utexas.edu/~netrace/"],
+        ["ORION 3.0", "Analytical", "Analytical Est.", "Restricted", "CPU", "Open", "Paper Integration", "Academic / BSD-like · C", "Widely cited analytical router dynamic/leakage power and area model; predecessor and baseline peer to DSENT in cycle-level NoC studies.", "UCSD / Princeton; standard NoC power/area baseline", "https://vlsicad.ucsd.edu/ORION3/"],
+        ["DSENT", "Analytical", "Analytical Est.", "Restricted", "CPU", "Open", "Paper Integration", "Academic / Non-Commercial (CC BY-NC-SA) · C++", "Rapid electrical and optical NoC area/power estimation from buffer, crossbar, and link activity; note that MIT's academic releases use non-commercial terms rather than MIT License.", "NOCS 2012; integrated in gem5 HeteroGarnet", "gem5/gem5/tree/stable/ext/dsent", "https://www.gem5.org/documentation/general_docs/ruby/heterogarnet/"],
+        ["ASTRA-sim", "Analytical", "Discrete-Event", "Open-Source", "CPU", "Open", "Industry Integration", "MIT core · C++", "Models AI collective communication overlapping with compute (classified here by its analytical backend; ns-3 / Garnet backends carry separate licenses).", "Meta, Georgia Tech; Chakra trace ecosystem", "astra-sim/astra-sim", "astra-sim/astra-sim/blob/master/LICENSE"],
+        ["Timeloop", "Analytical", "Analytical Est.", "Open-Source", "CPU", "Open", "Paper Industry", "BSD-like · C++", "Explores AI tensor mapping, data reuse, and data-movement cost without cycle-by-cycle network contention modeling.", "NVIDIA Research; ISPASS 2019", "NVlabs/timeloop"],
+        ["Accelergy", "Analytical", "Analytical Est.", "Open-Source", "CPU", "Open", "Paper Integration", "Python", "Estimates architecture-level energy from component action counts; requires compatible plug-ins and technology tables.", "ICCAD 2019; paired with Timeloop", "Accelergy-Project/accelergy"],
+        ["ns-3", "Packet / Trans.", "Discrete-Event", "Open-Source", "CPU", "Open", "Integration", "GPL · C++", "Mature packet-switching, queuing, and congestion control simulator; wormhole on-chip switching requires custom router models.", "Supported as an ASTRA-sim backend", "https://www.nsnam.org/", "astra-sim/astra-network-ns3"],
+        ["OMNeT++", "Packet / Trans.", "Discrete-Event", "Restricted", "CPU", "Restricted", "Paper", "Academic / Commercial · C++", "Modular discrete-event message-network framework; legacy NoC models (such as HNOCS) require version alignment.", "HNOCS heterogeneous NoC research", "https://omnetpp.org/"],
+        ["SystemC / TLM", "Packet / Trans.", "Discrete-Event", "Open-Source", "CPU", "Open", "Standard Integration", "Apache-2.0 · C++", "Standard framework supporting transaction-level (TLM) and cycle-accurate modeling; requires building custom network components.", "IEEE 1666 standard; foundation of Noxim", "accellera-official/systemc"],
+        ["GPGPU-Sim", "Cycle-Level", "Cycle-Stepped", "Open-Source", "Conditional", "Verify", "Paper Integration", "Per-component · C++", "Studies GPU memory hierarchy and on-chip interconnect feedback; runs on CPU with compatible inputs, though calibration often requires a GPU.", "ISPASS 2009; integrates BookSim derivative", "gpgpu-sim/gpgpu-sim_distribution"],
+        ["Accel-Sim", "Cycle-Level", "Cycle-Stepped", "Open-Source", "Conditional", "Verify", "Paper Integration", "Per-component · C++", "Replays GPU SASS traces to evaluate architecture and interconnect behavior; collecting custom traces typically requires an NVIDIA GPU.", "ISCA 2020; built on GPGPU-Sim", "accel-sim/accel-sim-framework"],
+        ["Sniper", "Packet / Trans.", "Hybrid Model", "Restricted", "CPU", "Restricted", "Paper", "C++ / Pin", "Interval simulation for fast multicore and memory-system studies; detailed router arbitration requires model extensions.", "SC 2011", "https://snipersim.org/"],
+        ["ProNoC", "RTL", "Engine-Driven", "Open-Source", "CPU", "Open", "Paper Integration", "SHL-2.1 (Apache-2.0 HW) · SystemVerilog", "Synthesizable wormhole routers, SMART single-cycle multi-hop bypass, VCs, trace injection, and synthetic traffic; natively supports Verilator.", "2017 platform paper, NOCS 2021", "amonemi/ProNoC"],
+        ["OpenSMART", "RTL", "Engine-Driven", "Open-Source", "CPU", "Open", "Paper", "MIT · Bluespec / Chisel", "Open-source synthesizable NoC generator targeting ultra-low-latency single-cycle multi-hop bypass (SMART) networks; peer baseline to ProNoC.", "MIT / Georgia Tech; open SMART NoC RTL", "rishucoding/OpenSMART"],
+        ["Constellation", "RTL", "Engine-Driven", "Open-Source", "CPU", "Open", "Paper Integration Funding", "BSD-3-Clause · Chisel", "Synthesizable arbitrary-topology generator with routing-table verification; supports AXI4 and TileLink (match Chipyard version).", "NoCArc 2022; Berkeley SLICE sponsorship", "ucb-bar/constellation", "https://ieeexplore.ieee.org/abstract/document/9911299/"],
+        ["FlooNoC", "RTL", "Engine-Driven", "Open-Source", "CPU", "Commercial", "Paper", "SHL-0.51 (hw) / Apache-2.0 (sw) · SystemVerilog", "Synthesizable wide-channel AXI4 NoC; official simulation Makefiles default to QuestaSim or VCS, while open synthesis relies on modern SV frontends like Slang.", "IEEE TVLSI 2025; PULP Platform", "pulp-platform/FlooNoC", "pulp-platform/FlooNoC/blob/main/Makefile"],
+        ["OpenPiton", "RTL", "Engine-Driven", "Open-Source", "CPU", "Open", "Paper", "Mostly BSD-3-Clause · Verilog", "Open-source manycore mesh, directory cache coherency, and full SoC platform supporting Verilator / Icarus Verilog simulation and FPGA prototyping.", "Princeton; ASPLOS 2016", "PrincetonUniversity/openpiton"],
+        ["ESP", "RTL", "Engine-Driven", "Open-Source", "CPU", "Open", "Paper Integration", "Apache-2.0 · SystemVerilog / SystemC", "Columbia's open-source heterogeneous tile-based SoC platform built around a multi-plane coherent/non-coherent packet-switched NoC, RISC-V cores, accelerators, and FPGA flows.", "Columbia SLD; ASPLOS / DAC / IEEE Micro", "sld-columbia/esp", "https://www.esp.cs.columbia.edu/"],
+        ["CONNECT", "RTL", "Engine-Driven", "Restricted", "CPU", "Verify", "Paper", "Academic / Non-Commercial · Bluespec / Verilog", "FPGA-optimized synthesizable NoC generator distributed under academic/non-commercial terms; existing RTL simulates in software while hosted portal availability should be checked.", "CMU; FPGA 2012", "https://users.ece.cmu.edu/~mpapamic/connect/"],
+        ["Chipyard", "RTL", "Engine-Driven", "Open-Source", "CPU", "Open", "Paper Integration", "Per-component · Chisel", "Integrates RISC-V cores, caches, and synthesizable interconnects (Constellation), linking directly to Verilator simulation and FireSim FPGA acceleration.", "IEEE Micro 2020; integrates Constellation", "ucb-bar/chipyard"],
+        ["Verilator", "RTL", "Compiled Sim", "Open-Source", "CPU", "Open", "Integration", "LGPL / Artistic · C++", "Compiles SystemVerilog into fast C++ simulation models; verify 4-state logic and advanced verification feature coverage.", "Default engine for ProNoC, Chipyard, and OpenPiton", "https://verilator.org/guide/latest/overview.html", "amonemi/ProNoC"],
+        ["Icarus Verilog", "RTL", "Discrete-Event", "Open-Source", "CPU", "Open", "Integration", "GPL · Verilog", "Lightweight Verilog simulator suited for small router verification; complex SystemVerilog can first be lowered via sv2v.", "Supported by cocotb and OpenPiton", "steveicarus/iverilog"],
+        ["GHDL", "RTL", "Discrete-Event", "Open-Source", "CPU", "Open", "Integration", "GPL · VHDL", "Verifies VHDL handshakes and assertions; mixed-language designs require a matching frontend.", "Supported by cocotb", "ghdl/ghdl"],
+        ["cocotb", "RTL", "Engine-Driven", "Open-Source", "CPU", "Open", "Integration", "BSD · Python", "Python-based multi-port stimulus injection and scoreboard verification running atop an underlying HDL simulator.", "Supports Verilator, Icarus, GHDL, QuestaSim, etc.", "cocotb/cocotb", "https://docs.cocotb.org/en/stable/simulator_support.html"],
+        ["GTKWave", "RTL", "Offline Analysis", "Open-Source", "CPU", "Open", "Docs", "GPL", "Lightweight waveform viewer for inspecting VCD / FST dumps produced by upstream RTL simulation.", "Project documentation", "gtkwave/gtkwave"],
+        ["VCS", "RTL", "Discrete-Event", "Commercial", "CPU", "Commercial", "Product Integration", "Synopsys", "Industrial RTL / gate-level simulator with full UVM support; timing back-annotation needs SDF, and switching activity feeds PrimePower.", "Used in FlooNoC Makefiles", "https://www.synopsys.com/verification/simulation/vcs.html", "pulp-platform/FlooNoC/blob/main/Makefile"],
+        ["QuestaSim", "RTL", "Discrete-Event", "Commercial", "CPU", "Commercial", "Product Integration", "Siemens EDA", "Multi-language protocol verification and waveform debugging platform requiring commercial licenses and compiled libraries.", "Used in FlooNoC Makefiles", "https://eda.sw.siemens.com/en-US/ic/questa/", "pulp-platform/FlooNoC/blob/main/Makefile"],
+        ["FireSim", "RTL", "HW-Accelerated", "Open-Source", "Dedicated HW", "Restricted", "Paper Integration", "Per-component · Chisel", "Cycle-exact FPGA-accelerated simulation for long-running workloads tightly integrated with Chipyard; requires supported FPGA platforms and vendor toolchains.", "ISCA 2018; Chipyard ecosystem", "https://fires.im/"],
+        ["Slang", "Implementation", "SV Frontend", "Open-Source", "CPU", "Open", "Integration", "MIT · C++", "High-performance full IEEE 1800 SystemVerilog parser and elaborator; serves as the yosys-slang frontend to feed modern SV NoC RTL into Yosys.", "Modern Yosys SV frontend ecosystem", "MikePopoloski/slang", "povik/yosys-slang"],
+        ["sv2v", "Implementation", "SV Lowering", "Open-Source", "CPU", "Open", "Integration", "BSD-3-Clause · Haskell", "Converts synthesizable SystemVerilog into Verilog-2005, bridging modern SV routers into Yosys and Icarus Verilog.", "Open-hardware synthesis bridge", "zachjs/sv2v"],
+        ["Yosys", "Implementation", "Static Analysis", "Open-Source", "CPU", "Open", "Integration", "ISC core", "Open-source RTL logic synthesis framework for synthesizing routers and comparing cell area; pair with Slang or sv2v for full SystemVerilog.", "Core component of OpenROAD / OpenLane", "YosysHQ/yosys"],
+        ["OpenSTA", "Implementation", "Static Analysis", "Open-Source", "CPU", "Open", "Integration", "GPL · Tcl / C++", "Open-source STA engine for critical-path and slack analysis given libraries and SDC constraints; signoff suitability depends on foundry qualification.", "OpenROAD timing engine", "The-OpenROAD-Project/OpenSTA"],
+        ["OpenROAD", "Implementation", "Static Analysis", "Open-Source", "CPU", "Open", "Paper Integration", "BSD-like · Tcl", "Automated open-source RTL-to-GDSII place-and-route, timing, and power evaluation integrating Yosys and OpenSTA; requires target PDK.", "OpenROAD project & flow scripts", "The-OpenROAD-Project/OpenROAD", "The-OpenROAD-Project/OpenROAD-flow-scripts"],
+        ["OpenLane 2", "Implementation", "Static Analysis", "Open-Source", "CPU", "Open", "Integration", "Apache-2.0 core", "Orchestrates automated RTL-to-layout flows across Yosys and OpenROAD; underlying EDA tools and PDKs carry their own licenses.", "Orchestrates Yosys & OpenROAD", "efabless/openlane2"],
+        ["Design Compiler", "Implementation", "Static Analysis", "Commercial", "CPU", "Commercial", "Product", "Synopsys", "Constraint-driven ASIC logic synthesis feeding gate-level netlists to PrimeTime; routing parasitics and wire congestion are evaluated in physical design.", "Commercial synthesis product", "https://www.synopsys.com/implementation-and-signoff.html"],
+        ["Fusion Compiler", "Implementation", "Static Analysis", "Commercial", "CPU", "Commercial", "Product", "Synopsys", "Unified RTL-to-GDSII synthesis and physical implementation for evaluating wide-link routing congestion and timing closure (requires foundry files).", "Commercial physical design product", "https://www.synopsys.com/implementation-and-signoff.html"],
+        ["PrimeTime", "Implementation", "Static Analysis", "Commercial", "CPU", "Commercial", "Product", "Synopsys · Tcl", "Signoff STA engine: checks critical paths and timing slack using netlists, cell libraries, SDC, and optional SPEF (does not produce network throughput curves).", "Commercial signoff product", "https://www.synopsys.com/implementation-and-signoff/signoff/primetime.html"],
+        ["PrimePower", "Implementation", "Offline Analysis", "Commercial", "CPU", "Commercial", "Product", "Synopsys", "Signoff dynamic and leakage power analysis; accuracy depends on switching-activity coverage (e.g., VCS dumps) and library characterization.", "Commercial power signoff product", "https://www.synopsys.com/implementation-and-signoff.html"]
+      ];
+
+      const graphCols = [
+        { title: "1. Analytical / Traces / DSE", tools: ["RapidChiplet", "Netrace", "ASTRA-sim", "Timeloop", "Accelergy", "ORION 3.0", "DSENT"] },
+        { title: "2. Packet & Cycle Simulation", tools: ["BookSim 2.0", "gem5 Garnet 3.0", "gem5 Simple Network", "Noxim", "SST Merlin", "ns-3", "OMNeT++", "SystemC / TLM", "GPGPU-Sim", "Accel-Sim", "Sniper"] },
+        { title: "3. NoC RTL & SoC Platforms", tools: ["Constellation", "Chipyard", "FlooNoC", "ProNoC", "OpenSMART", "OpenPiton", "ESP", "CONNECT"] },
+        { title: "4. RTL Sim & Verification", tools: ["Verilator", "Icarus Verilog", "GHDL", "cocotb", "GTKWave", "VCS", "QuestaSim", "FireSim"] },
+        { title: "5. Frontends / Synth / Signoff", tools: ["Slang", "sv2v", "Yosys", "OpenSTA", "OpenROAD", "OpenLane 2", "Design Compiler", "Fusion Compiler", "PrimeTime", "PrimePower"] }
+      ];
+
+      const edges = [
+        ["RapidChiplet", "BookSim 2.0", "integrates", "cycle-level validation"],
+        ["Netrace", "BookSim 2.0", "feeds", "dependency traces"],
+        ["Netrace", "gem5 Garnet 3.0", "feeds", "trace workload"],
+        ["GPGPU-Sim", "BookSim 2.0", "integrates", "embedded derivative"],
+        ["Accel-Sim", "GPGPU-Sim", "integrates", "built on GPGPU-Sim"],
+        ["ASTRA-sim", "ns-3", "integrates", "network backend"],
+        ["ASTRA-sim", "gem5 Garnet 3.0", "integrates", "on-chip backend"],
+        ["Timeloop", "Accelergy", "integrates", "paired energy model"],
+        ["gem5 Garnet 3.0", "DSENT", "integrates", "built-in area/power"],
+        ["gem5 Garnet 3.0", "ORION 3.0", "integrates", "power/area model"],
+        ["Noxim", "SystemC / TLM", "integrates", "built on SystemC"],
+        ["Chipyard", "Constellation", "integrates", "synthesizable NoC"],
+        ["Chipyard", "FireSim", "integrates", "FPGA sim flow"],
+        ["ProNoC", "Verilator", "simulates", "open RTL sim"],
+        ["Chipyard", "Verilator", "simulates", "open RTL sim"],
+        ["OpenPiton", "Verilator", "simulates", "open RTL sim"],
+        ["OpenPiton", "Icarus Verilog", "simulates", "Verilog sim"],
+        ["FlooNoC", "VCS", "simulates", "official Makefile"],
+        ["FlooNoC", "QuestaSim", "simulates", "official Makefile"],
+        ["cocotb", "Verilator", "simulates", "Python testbench"],
+        ["cocotb", "Icarus Verilog", "simulates", "Python testbench"],
+        ["cocotb", "GHDL", "simulates", "VHDL testbench"],
+        ["cocotb", "QuestaSim", "simulates", "commercial engine"],
+        ["Verilator", "GTKWave", "feeds", "VCD/FST dump"],
+        ["Icarus Verilog", "GTKWave", "feeds", "VCD dump"],
+        ["GHDL", "GTKWave", "feeds", "FST dump"],
+        ["FlooNoC", "Slang", "feeds", "modern SV parsing"],
+        ["Slang", "Yosys", "feeds", "yosys-slang frontend"],
+        ["sv2v", "Yosys", "feeds", "SV-to-Verilog lowering"],
+        ["sv2v", "Icarus Verilog", "feeds", "SV-to-Verilog lowering"],
+        ["OpenROAD", "Yosys", "integrates", "synthesis stage"],
+        ["OpenROAD", "OpenSTA", "integrates", "timing engine"],
+        ["OpenLane 2", "Yosys", "integrates", "synthesis step"],
+        ["OpenLane 2", "OpenROAD", "integrates", "P&R orchestration"],
+        ["Design Compiler", "PrimeTime", "feeds", "netlist to STA"],
+        ["Fusion Compiler", "PrimeTime", "feeds", "P&R to signoff STA"],
+        ["Fusion Compiler", "PrimePower", "feeds", "P&R to power signoff"],
+        ["VCS", "PrimePower", "feeds", "switching activity"],
+        ["gem5 Garnet 3.0", "gem5 Simple Network", "peer", "detailed vs abstract Ruby NoC"],
+        ["DSENT", "ORION 3.0", "peer", "analytical power/area peers"],
+        ["OpenSMART", "ProNoC", "peer", "SMART bypass NoC RTL"],
+        ["Chipyard", "ESP", "peer", "open heterogeneous SoCs"],
+        ["Chipyard", "OpenPiton", "peer", "open manycore SoCs"],
+        ["OpenSTA", "PrimeTime", "peer", "open vs commercial STA"],
+        ["Yosys", "Design Compiler", "peer", "open vs commercial synth"],
+        ["OpenROAD", "Fusion Compiler", "peer", "open vs commercial RTL-to-GDS"]
+      ];
+
+      const names = ["Tool", "Layer", "Timing / Method", "License", "Hardware", "Flow", "Evidence", "Stack & License", "Use Case & Scope", "Adoption Cues", "Links"];
+      const el = (id) => document.getElementById(id);
+      const sel = new Set();
+      const parts = (r, i) => (i === 6 ? r[i].split(" ") : [r[i]]);
+      const url = (u) => (u.startsWith("https:") ? u : "https://github.com/" + u);
+      const rowIndexByName = new Map(rows.map((r, i) => [r[0], i]));
+      let filtered = [];
+      let activeNode = null;
+      let hoverNode = null;
+      let edgeFilter = "all";
+
+      const clean = "<!doctype html>" + document.documentElement.outerHTML;
+
+      for (let i = 1; i <= 6; i++) {
+        const opts = [...new Set(rows.flatMap((r) => parts(r, i)))];
+        el("filters").insertAdjacentHTML(
+          "beforeend",
+          "<label>" + names[i] + '<select id="f' + i + '"><option value="">All</option>' + opts.map((x) => "<option>" + x + "</option>").join("") + "</select></label>"
+        );
+      }
+
+      function sources(r) {
+        return r
+          .slice(10)
+          .map((u, j) => '<a target="_blank" rel="noopener" href="' + url(u) + '">' + (j ? "Reference" : "Project") + " ↗</a>")
+          .join("");
+      }
+
+      const relMap = new Map();
+      rows.forEach((r) => relMap.set(r[0], []));
+      edges.forEach((e, idx) => {
+        if (relMap.has(e[0])) relMap.get(e[0]).push({ idx, other: e[1], dir: e[2] === "peer" ? "↔" : "→", type: e[2], label: e[3] });
+        if (relMap.has(e[1])) relMap.get(e[1]).push({ idx, other: e[0], dir: e[2] === "peer" ? "↔" : "←", type: e[2], label: e[3] });
+      });
+
+      const nodePos = new Map();
+      const colW = 200, colGap = 20, padX = 16, startY = 44, nodeH = 34, nodeGap = 11;
+      graphCols.forEach((col, cIdx) => {
+        const x = padX + cIdx * (colW + colGap);
+        col.tools.forEach((name, rIdx) => {
+          const y = startY + rIdx * (nodeH + nodeGap);
+          nodePos.set(name, { x, y, w: colW, h: nodeH, cx: x + colW / 2, cy: y + nodeH / 2, col: cIdx });
+        });
+      });
+
+      function buildGraph() {
+        const svgNS = "http://www.w3.org/2000/svg";
+        const svg = el("rel-svg");
+        svg.innerHTML = "";
+
+        const defs = document.createElementNS(svgNS, "defs");
+        [
+          ["integrates", "#8d2646"],
+          ["feeds", "#1d5d66"],
+          ["simulates", "#b35c1e"]
+        ].forEach(([type, color]) => {
+          const mk = document.createElementNS(svgNS, "marker");
+          mk.setAttribute("id", "arr-" + type);
+          mk.setAttribute("viewBox", "0 0 8 8");
+          mk.setAttribute("refX", "7");
+          mk.setAttribute("refY", "4");
+          mk.setAttribute("markerWidth", "6");
+          mk.setAttribute("markerHeight", "6");
+          mk.setAttribute("orient", "auto");
+          const p = document.createElementNS(svgNS, "path");
+          p.setAttribute("d", "M0,1 L7,4 L0,7 z");
+          p.setAttribute("fill", color);
+          mk.appendChild(p);
+          defs.appendChild(mk);
+        });
+        svg.appendChild(defs);
+
+        graphCols.forEach((col, cIdx) => {
+          const x = padX + cIdx * (colW + colGap);
+          const bg = document.createElementNS(svgNS, "rect");
+          bg.setAttribute("x", x - 5);
+          bg.setAttribute("y", 10);
+          bg.setAttribute("width", colW + 10);
+          bg.setAttribute("height", 548);
+          bg.setAttribute("rx", 10);
+          bg.setAttribute("fill", cIdx % 2 === 0 ? "#faf7f1" : "#f6f2ea");
+          svg.appendChild(bg);
+
+          const hdr = document.createElementNS(svgNS, "text");
+          hdr.setAttribute("x", x + 6);
+          hdr.setAttribute("y", 30);
+          hdr.setAttribute("class", "g-col-hdr");
+          hdr.textContent = col.title;
+          svg.appendChild(hdr);
+        });
+
+        const edgeLayer = document.createElementNS(svgNS, "g");
+        edgeLayer.setAttribute("id", "g-edges");
+        edges.forEach((e, idx) => {
+          const a = nodePos.get(e[0]);
+          const b = nodePos.get(e[1]);
+          if (!a || !b) return;
+          let d;
+          if (a.col === b.col) {
+            const sideX = a.x + a.w + 6;
+            const curve = 18 + Math.min(44, Math.abs(b.cy - a.cy) * 0.12);
+            d = `M ${a.x + a.w} ${a.cy} C ${sideX + curve} ${a.cy}, ${sideX + curve} ${b.cy}, ${b.x + b.w} ${b.cy}`;
+          } else {
+            const leftToRight = a.col < b.col;
+            const x1 = leftToRight ? a.x + a.w : a.x;
+            const x2 = leftToRight ? b.x : b.x + b.w;
+            const dx = (x2 - x1) * 0.45;
+            d = `M ${x1} ${a.cy} C ${x1 + dx} ${a.cy}, ${x2 - dx} ${b.cy}, ${x2} ${b.cy}`;
+          }
+          const path = document.createElementNS(svgNS, "path");
+          path.setAttribute("d", d);
+          path.setAttribute("class", "g-edge g-edge--" + e[2]);
+          path.setAttribute("data-idx", idx);
+          path.setAttribute("data-type", e[2]);
+          path.setAttribute("data-from", e[0]);
+          path.setAttribute("data-to", e[1]);
+          if (e[2] !== "peer") path.setAttribute("marker-end", "url(#arr-" + e[2] + ")");
+          edgeLayer.appendChild(path);
+        });
+        svg.appendChild(edgeLayer);
+
+        const nodeLayer = document.createElementNS(svgNS, "g");
+        nodeLayer.setAttribute("id", "g-nodes");
+        nodePos.forEach((pos, name) => {
+          const g = document.createElementNS(svgNS, "g");
+          g.setAttribute("class", "g-node");
+          g.setAttribute("data-name", name);
+          g.setAttribute("tabindex", "0");
+          g.setAttribute("role", "button");
+          g.setAttribute("aria-label", name);
+
+          const rect = document.createElementNS(svgNS, "rect");
+          rect.setAttribute("x", pos.x);
+          rect.setAttribute("y", pos.y);
+          rect.setAttribute("width", pos.w);
+          rect.setAttribute("height", pos.h);
+          g.appendChild(rect);
+
+          const txt = document.createElementNS(svgNS, "text");
+          txt.setAttribute("x", pos.x + 11);
+          txt.setAttribute("y", pos.y + 21);
+          txt.textContent = name;
+          g.appendChild(txt);
+
+          const relCount = (relMap.get(name) || []).length;
+          if (relCount > 0) {
+            const cnt = document.createElementNS(svgNS, "text");
+            cnt.setAttribute("x", pos.x + pos.w - 10);
+            cnt.setAttribute("y", pos.y + 21);
+            cnt.setAttribute("text-anchor", "end");
+            cnt.setAttribute("style", "font-size:10px;fill:#8a8074;font-weight:600");
+            cnt.textContent = relCount;
+            g.appendChild(cnt);
+          }
+
+          g.addEventListener("mouseenter", () => { hoverNode = name; updateGraphState(); });
+          g.addEventListener("mouseleave", () => { hoverNode = null; updateGraphState(); });
+          g.addEventListener("click", () => {
+            activeNode = activeNode === name ? null : name;
+            updateGraphState();
+          });
+          g.addEventListener("keydown", (ev) => {
+            if (ev.key === "Enter" || ev.key === " ") {
+              ev.preventDefault();
+              activeNode = activeNode === name ? null : name;
+              updateGraphState();
+            }
+          });
+          nodeLayer.appendChild(g);
+        });
+        svg.appendChild(nodeLayer);
+      }
+
+      function jumpToCard(name) {
+        const idx = rowIndexByName.get(name);
+        if (idx === undefined) return;
+        let card = el("tool-card-" + idx);
+        if (!card) {
+          reset();
+          card = el("tool-card-" + idx);
+        }
+        if (!card) return;
+        card.scrollIntoView({ behavior: "smooth", block: "center" });
+        card.classList.add("is-flash");
+        setTimeout(() => card.classList.remove("is-flash"), 1400);
+      }
+
+      function focusInGraph(name) {
+        activeNode = name;
+        updateGraphState();
+        el("graph-section").scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      function updateGraphState() {
+        const focus = hoverNode || activeNode;
+        const filteredSet = new Set(filtered.map((r) => r[0]));
+        const neighbors = new Set();
+
+        document.querySelectorAll("#g-edges .g-edge").forEach((p) => {
+          const type = p.dataset.type;
+          const hidden = edgeFilter !== "all" && type !== edgeFilter;
+          p.classList.toggle("is-hidden", hidden);
+          const connected = focus && !hidden && (p.dataset.from === focus || p.dataset.to === focus);
+          if (connected) {
+            neighbors.add(p.dataset.from);
+            neighbors.add(p.dataset.to);
+          }
+          p.classList.toggle("is-active", Boolean(connected));
+          p.classList.toggle("is-dim", Boolean(focus && !connected));
+        });
+
+        document.querySelectorAll("#g-nodes .g-node").forEach((g) => {
+          const name = g.dataset.name;
+          g.classList.toggle("is-filtered-out", !filteredSet.has(name));
+          g.classList.toggle("is-selected", name === focus);
+          g.classList.toggle("is-neighbor", Boolean(focus && name !== focus && neighbors.has(name)));
+          g.classList.toggle("is-dim", Boolean(focus && name !== focus && !neighbors.has(name)));
+        });
+
+        const insp = el("graph-inspector");
+        if (!focus) {
+          insp.innerHTML = '<div class="inspector-main">Click any tool node above (or the "Graph" button on any tool card) to inspect its exact dependencies, data flows, and architectural peers.</div>';
+          return;
+        }
+        const rels = (relMap.get(focus) || []).filter((x) => edgeFilter === "all" || x.type === edgeFilter);
+        const row = rows[rowIndexByName.get(focus)];
+        insp.innerHTML =
+          '<div class="inspector-main"><strong>' + focus + "</strong> · " + row[1] + " · " + row[7] +
+          '<div class="inspector-rel-list">' +
+          (rels.length
+            ? rels.map((x) => '<button type="button" class="rel-chip rel-chip--' + x.type + '" data-focus="' + x.other + '">' + x.dir + " " + x.other + " (" + x.label + ")</button>").join("")
+            : "<span>No direct links under the active relationship filter.</span>") +
+          "</div></div>" +
+          '<div class="export-actions">' +
+          '<button type="button" id="insp-jump">Jump to card ↓</button>' +
+          (activeNode ? '<button type="button" id="insp-clear">Unpin</button>' : "") +
+          "</div>";
+
+        insp.querySelectorAll("[data-focus]").forEach((btn) => {
+          btn.onclick = () => {
+            activeNode = btn.dataset.focus;
+            hoverNode = null;
+            updateGraphState();
+          };
+        });
+        if (el("insp-jump")) el("insp-jump").onclick = () => jumpToCard(focus);
+        if (el("insp-clear")) el("insp-clear").onclick = () => { activeNode = null; updateGraphState(); };
+      }
+
+      el("edge-filters").onclick = (e) => {
+        const btn = e.target.closest("button[data-edge]");
+        if (!btn) return;
+        edgeFilter = btn.dataset.edge;
+        el("edge-filters").querySelectorAll("button").forEach((b) => b.classList.toggle("is-active", b === btn));
+        updateGraphState();
+      };
+
+      function draw() {
+        const words = el("q").value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+        filtered = rows.filter(
+          (r) =>
+            words.every((w) => (w === "sta" ? r[8].toLowerCase().includes("sta") : r.slice(0, 10).join(" ").toLowerCase().includes(w))) &&
+            [1, 2, 3, 4, 5, 6].every((i) => !el("f" + i).value || parts(r, i).includes(el("f" + i).value))
+        );
+
+        el("count").textContent = "Showing " + filtered.length + " / " + rows.length + " · Selected " + sel.size + " / 4 to compare";
+        el("list").innerHTML =
+          filtered
+            .map((r) => {
+              const idx = rows.indexOf(r);
+              const checked = sel.has(r);
+              const disabled = !checked && sel.size === 4;
+              const tags = r
+                .slice(1, 6)
+                .map((x, i) => '<span class="tag' + (i === 0 ? " tag-layer" : "") + '">' + x + (i === 4 ? " Flow" : "") + "</span>")
+                .join("");
+              const rels = relMap.get(r[0]) || [];
+              const relHtml = rels.length
+                ? '<div class="tool-rels"><span>Related:</span>' +
+                  rels.slice(0, 5).map((x) => '<button type="button" class="rel-chip rel-chip--' + x.type + '" data-card-rel="' + x.other + '">' + x.dir + " " + x.other + "</button>").join("") +
+                  (rels.length > 5 ? "<span>+" + (rels.length - 5) + "</span>" : "") +
+                  "</div>"
+                : "";
+              return (
+                '<article id="tool-card-' + idx + '" class="tool-card' + (checked ? " is-selected" : "") + '">' +
+                '<div class="tool-head"><h3 class="tool-name">' + r[0] + "</h3>" +
+                '<div class="tool-head-actions">' +
+                (rels.length ? '<button type="button" class="graph-jump-btn" data-graph-focus="' + r[0] + '">Graph (' + rels.length + ")</button>" : "") +
+                '<label class="compare-check"><input type="checkbox" value="' + idx + '" ' + (checked ? "checked" : disabled ? "disabled" : "") + ">Compare</label>" +
+                "</div></div>" +
+                '<div class="tag-row">' + tags + "</div>" +
+                '<p class="tool-desc">' + r[8] + "</p>" +
+                '<p class="tool-meta">' + r[7] + " · " + r[6] + " · " + r[9] + "</p>" +
+                relHtml +
+                '<div class="tool-links">' + sources(r) + "</div>" +
+                "</article>"
+              );
+            })
+            .join("") || '<div class="empty-state">No tools match the current filters. Try relaxing your query.</div>';
+
+        el("compare").hidden = !sel.size;
+        el("compare").innerHTML = sel.size
+          ? "<h2>Side-by-Side Comparison (" + sel.size + ")</h2><table>" +
+            names.map((n, i) => "<tr><th>" + n + "</th>" + [...sel].map((r) => "<td>" + (i === 10 ? sources(r) : r[i]) + "</td>").join("") + "</tr>").join("") +
+            "</table>"
+          : "";
+
+        updateGraphState();
+      }
+
+      el("list").onchange = (e) => {
+        if (!e.target.matches('input[type="checkbox"]')) return;
+        const r = rows[+e.target.value];
+        e.target.checked ? sel.add(r) : sel.delete(r);
+        draw();
+      };
+      el("list").onclick = (e) => {
+        const gBtn = e.target.closest("[data-graph-focus]");
+        if (gBtn) { focusInGraph(gBtn.dataset.graphFocus); return; }
+        const rBtn = e.target.closest("[data-card-rel]");
+        if (rBtn) { focusInGraph(rBtn.dataset.cardRel); }
+      };
+      el("filters").onchange = el("q").oninput = draw;
+      el("clear").onclick = () => { sel.clear(); draw(); };
+      function reset() {
+        el("q").value = "";
+        document.querySelectorAll("#filters select").forEach((s) => (s.value = ""));
+        draw();
+      }
+      el("reset").onclick = reset;
+      el("cpu").onclick = () => {
+        reset();
+        el("f3").value = "Open-Source";
+        el("f4").value = "CPU";
+        el("f5").value = "Open";
+        draw();
+      };
+      el("chiplet").onclick = () => {
+        reset();
+        el("q").value = "chiplet";
+        draw();
+      };
+      el("sta").onclick = () => {
+        reset();
+        el("q").value = "STA";
+        el("f1").value = "Implementation";
+        draw();
+      };
+      function download(name, content, mime) {
+        const a = document.createElement("a");
+        a.download = name;
+        a.href = URL.createObjectURL(new Blob([content], { type: mime }));
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+      }
+      el("save").onclick = () => download("NoC-Atlas-en.html", clean, "text/html;charset=utf-8");
+      el("csv").onclick = () =>
+        download(
+          "NoC-Atlas-en.csv",
+          "\ufeff" + [names, ...filtered.map((r) => [...r.slice(0, 10), r.slice(10).map(url).join(" ")])].map((row) => row.map((x) => '"' + x.replaceAll('"', '""') + '"').join(",")).join("\r\n"),
+          "text/csv;charset=utf-8"
+        );
+
+      buildGraph();
+      draw();
+    </script>
+  </body>
+</html>

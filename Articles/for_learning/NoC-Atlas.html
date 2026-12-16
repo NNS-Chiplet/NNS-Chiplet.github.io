@@ -1,0 +1,1029 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>片上网络研究工具调研（44 款工具）</title>
+    <meta name="description" content="面向片上网络（NoC）与芯粒互连研究的 44 款开源与商业工具调研图谱，内置生态关系图、多维筛选、并排对比与 CSV 导出。" />
+    <style>
+      :root {
+        --bg: #f6f2ea;
+        --paper: #fffdf8;
+        --ink: #1f2328;
+        --muted: #5f6672;
+        --line: #d9d2c6;
+        --accent: #8d2646;
+        --accent-soft: #f9f4ef;
+        --accent-tint: #f5e6eb;
+        --teal: #1d5d66;
+        --teal-bg: #eaf3f4;
+        --amber: #b35c1e;
+        --slate: #6d7682;
+        --shadow: 0 12px 32px rgba(31, 35, 40, 0.08);
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", Georgia, serif;
+        color: var(--ink);
+        background: linear-gradient(180deg, #f7f4ee 0%, #f3ede3 100%);
+        line-height: 1.75;
+      }
+      main {
+        width: min(1180px, calc(100vw - 32px));
+        margin: 28px auto;
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        box-shadow: var(--shadow);
+        padding: 32px 30px 40px;
+      }
+      a { color: var(--accent); text-underline-offset: 3px; }
+      .article-topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 1.25rem;
+      }
+      .jump-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.45rem 0.85rem;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: #fff;
+        color: var(--accent);
+        font-size: 0.92rem;
+        font-weight: 700;
+        text-decoration: none;
+      }
+      .jump-button:hover { text-decoration: none; background: var(--accent-soft); }
+      .lang-switch {
+        display: inline-flex;
+        align-items: center;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: #fff;
+        padding: 2px;
+        gap: 2px;
+      }
+      .lang-switch a,
+      .lang-switch span {
+        padding: 0.3rem 0.75rem;
+        border-radius: 999px;
+        font-size: 0.86rem;
+        font-weight: 700;
+        text-decoration: none;
+      }
+      .lang-switch a { color: var(--muted); }
+      .lang-switch a:hover { color: var(--accent); background: var(--accent-soft); }
+      .lang-switch .active { background: var(--accent); color: #fff; }
+      .hero-head {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        margin-bottom: 1rem;
+      }
+      .eyebrow {
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        color: var(--accent);
+        font-size: 0.82rem;
+        font-weight: 700;
+        margin-bottom: 0.25rem;
+      }
+      h1 {
+        margin: 0 0 8px;
+        font-size: clamp(1.9rem, 3.6vw, 2.6rem);
+        line-height: 1.25;
+      }
+      .lead {
+        margin: 0;
+        color: var(--muted);
+        max-width: 72ch;
+        font-size: 1.01rem;
+      }
+      .export-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+      button, input, select {
+        font: inherit;
+        color: var(--ink);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: #fff;
+        max-width: 100%;
+      }
+      button {
+        padding: 7px 14px;
+        border-radius: 999px;
+        font-size: 0.86rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: border-color 0.15s, background 0.15s, color 0.15s;
+      }
+      button:hover:not(:disabled) {
+        border-color: var(--accent);
+        color: var(--accent);
+        background: var(--accent-soft);
+      }
+      button.primary, button.is-active {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fff;
+      }
+      button.primary:hover, button.is-active:hover {
+        background: #751e39;
+        border-color: #751e39;
+        color: #fff;
+      }
+      button:disabled { opacity: 0.45; cursor: default; }
+      select, input[type="search"] { padding: 8px 11px; font-size: 0.92rem; }
+      input[type="search"]:focus, select:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(141, 38, 70, 0.12);
+      }
+      input[type="checkbox"] { accent-color: var(--accent); }
+      code {
+        font-family: "IBM Plex Mono", Consolas, monospace;
+        font-size: 0.88em;
+        background: #fff;
+        border: 1px solid #e4d8cc;
+        padding: 1px 5px;
+        border-radius: 4px;
+      }
+
+      /* Ecosystem Relationship Graph */
+      .graph-panel {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 18px 20px;
+        margin: 18px 0;
+      }
+      .graph-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 12px;
+      }
+      .graph-title {
+        margin: 0 0 4px;
+        font-size: 1.16rem;
+        color: var(--ink);
+      }
+      .graph-sub {
+        margin: 0;
+        font-size: 0.86rem;
+        color: var(--muted);
+      }
+      .edge-filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        align-items: center;
+      }
+      .edge-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 11px;
+        font-size: 0.8rem;
+      }
+      .edge-swatch {
+        width: 12px;
+        height: 3px;
+        border-radius: 2px;
+        display: inline-block;
+      }
+      .edge-swatch--integrates { background: var(--accent); }
+      .edge-swatch--feeds { background: var(--teal); }
+      .edge-swatch--simulates { background: var(--amber); }
+      .edge-swatch--peer { border-top: 2px dashed var(--slate); height: 0; }
+      .graph-scroll {
+        overflow-x: auto;
+        border: 1px solid #e8e1d7;
+        border-radius: 12px;
+        background: #fffdf9;
+      }
+      #rel-svg {
+        display: block;
+        width: 100%;
+        min-width: 1020px;
+        height: auto;
+        user-select: none;
+      }
+      .g-col-hdr {
+        font-size: 12px;
+        font-weight: 700;
+        fill: var(--muted);
+        letter-spacing: 0.04em;
+      }
+      .g-edge {
+        fill: none;
+        stroke-width: 1.5;
+        opacity: 0.25;
+        transition: opacity 0.16s ease, stroke-width 0.16s ease;
+        pointer-events: none;
+      }
+      .g-edge--integrates { stroke: var(--accent); }
+      .g-edge--feeds { stroke: var(--teal); }
+      .g-edge--simulates { stroke: var(--amber); }
+      .g-edge--peer { stroke: var(--slate); stroke-dasharray: 4 3; }
+      .g-edge.is-hidden { opacity: 0 !important; }
+      .g-edge.is-dim { opacity: 0.05; }
+      .g-edge.is-active { opacity: 0.92; stroke-width: 2.4; }
+      .g-node {
+        cursor: pointer;
+        transition: opacity 0.16s ease;
+      }
+      .g-node rect {
+        rx: 8;
+        ry: 8;
+        fill: #ffffff;
+        stroke: #cfc6b8;
+        stroke-width: 1.25;
+        transition: fill 0.15s, stroke 0.15s, stroke-width 0.15s;
+      }
+      .g-node text {
+        font-size: 11.5px;
+        font-weight: 600;
+        fill: var(--ink);
+        pointer-events: none;
+      }
+      .g-node:hover rect { stroke: var(--accent); stroke-width: 1.8; fill: var(--accent-soft); }
+      .g-node.is-dim { opacity: 0.22; }
+      .g-node.is-filtered-out { opacity: 0.32; }
+      .g-node.is-neighbor rect { stroke: var(--teal); stroke-width: 1.8; fill: var(--teal-bg); }
+      .g-node.is-selected rect { stroke: var(--accent); stroke-width: 2.3; fill: var(--accent-tint); }
+      .g-node.is-selected text { fill: var(--accent); font-weight: 700; }
+      .graph-inspector {
+        margin-top: 12px;
+        padding: 12px 14px;
+        border-radius: 10px;
+        background: var(--accent-soft);
+        border: 1px solid #e7ddd2;
+        font-size: 0.88rem;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .inspector-main { flex: 1 1 520px; min-width: 0; }
+      .inspector-rel-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 8px;
+      }
+      .rel-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 3px 9px;
+        border-radius: 999px;
+        font-size: 0.78rem;
+        font-weight: 600;
+        background: #fff;
+        border: 1px solid var(--line);
+        color: var(--ink);
+        cursor: pointer;
+      }
+      .rel-chip:hover { border-color: var(--accent); color: var(--accent); }
+      .rel-chip--integrates { border-color: rgba(141, 38, 70, 0.45); color: var(--accent); }
+      .rel-chip--feeds { border-color: rgba(29, 93, 102, 0.45); color: var(--teal); }
+      .rel-chip--simulates { border-color: rgba(179, 92, 30, 0.45); color: var(--amber); }
+      .rel-chip--peer { border-style: dashed; border-color: rgba(109, 118, 130, 0.6); color: var(--slate); }
+
+      /* Controls & Cards */
+      .control-panel {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 18px 20px;
+        margin: 18px 0 14px;
+      }
+      #q { width: 100%; margin-bottom: 12px; }
+      #filters {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+      #filters label {
+        display: grid;
+        gap: 4px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: var(--muted);
+      }
+      .preset-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+        padding-top: 12px;
+        border-top: 1px solid #ebe4db;
+      }
+      .preset-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+      #count { font-size: 0.9rem; font-weight: 700; color: var(--accent); }
+      details.scope-box {
+        margin: 14px 0 18px;
+        padding: 12px 16px;
+        border-left: 4px solid var(--accent);
+        background: var(--accent-soft);
+        border-radius: 8px;
+        font-size: 0.92rem;
+      }
+      details.scope-box summary { cursor: pointer; color: var(--accent); font-weight: 700; }
+      details.scope-box ul { margin: 10px 0 2px; padding-left: 1.25rem; }
+      details.scope-box li { margin: 4px 0; color: var(--ink); }
+      #compare {
+        margin: 16px 0 20px;
+        padding: 16px 18px;
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        overflow-x: auto;
+      }
+      #compare h2 { margin: 0 0 12px; font-size: 1.12rem; color: var(--ink); }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 0.9rem;
+        line-height: 1.6;
+        border: 1px solid var(--line);
+      }
+      th, td {
+        padding: 9px 11px;
+        border: 1px solid var(--line);
+        text-align: left;
+        vertical-align: top;
+      }
+      th { background: var(--accent-soft); min-width: 108px; white-space: nowrap; font-weight: 700; }
+      td { min-width: 190px; }
+      #list { display: grid; gap: 12px; }
+      .tool-card {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 16px 18px;
+        transition: border-color 0.15s, box-shadow 0.2s;
+      }
+      .tool-card:hover {
+        border-color: #c5b8a8;
+        box-shadow: 0 6px 18px rgba(31, 35, 40, 0.06);
+      }
+      .tool-card.is-selected { border-color: var(--accent); background: #fffbfd; }
+      .tool-card.is-flash { box-shadow: 0 0 0 3px rgba(141, 38, 70, 0.28); border-color: var(--accent); }
+      .tool-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 8px;
+      }
+      .tool-head-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .tool-name { font-size: 1.12rem; font-weight: 700; color: var(--ink); margin: 0; }
+      .graph-jump-btn {
+        padding: 3px 10px;
+        font-size: 0.78rem;
+        background: var(--teal-bg);
+        border-color: rgba(29, 93, 102, 0.35);
+        color: var(--teal);
+      }
+      .graph-jump-btn:hover { background: var(--teal); border-color: var(--teal); color: #fff; }
+      .compare-check {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 3px 10px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: var(--accent-soft);
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: var(--ink);
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      .compare-check input { margin: 0; }
+      .tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+      .tag {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 6px;
+        font-size: 0.78rem;
+        font-weight: 600;
+        background: var(--teal-bg);
+        color: var(--teal);
+      }
+      .tag.tag-layer { background: var(--accent-tint); color: var(--accent); }
+      .tool-desc { margin: 0 0 8px; font-size: 0.96rem; color: var(--ink); }
+      .tool-meta { margin: 0 0 8px; font-size: 0.85rem; color: var(--muted); }
+      .tool-rels {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+        margin: 0 0 8px;
+        font-size: 0.8rem;
+        color: var(--muted);
+      }
+      .tool-links { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.88rem; font-weight: 600; }
+      .tool-links a { text-decoration: none; }
+      .tool-links a:hover { text-decoration: underline; }
+      .empty-state {
+        padding: 28px;
+        text-align: center;
+        border: 1px dashed var(--line);
+        border-radius: 14px;
+        color: var(--muted);
+        background: #fff;
+      }
+      .rule { border: 0; border-top: 1px solid var(--line); margin: 1.8rem 0 1.2rem; }
+      .signature { color: var(--muted); text-align: right; margin: 6px 0; font-size: 0.96rem; }
+      @media (max-width: 720px) {
+        main { padding: 20px 16px 28px; margin: 16px auto; }
+        .control-panel, .graph-panel, .tool-card { padding: 14px; }
+      }
+      @media print {
+        body { background: #fff; }
+        main { width: 100%; margin: 0; border: 0; box-shadow: none; padding: 0; }
+        .article-topbar, .export-actions, .control-panel, .compare-check, .graph-jump-btn, .edge-filters { display: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="article-topbar">
+        <a class="jump-button" href="../../articles.html">← 返回文章列表</a>
+        <div class="lang-switch" role="group" aria-label="语言切换">
+          <a href="./NoC-Atlas-en.html" lang="en">English</a>
+          <span class="active" aria-current="page">中文</span>
+        </div>
+      </div>
+
+      <div class="hero-head">
+        <div>
+          <div class="eyebrow">工具调研 · 44 Tools</div>
+          <h1>片上网络研究工具调研</h1>
+          <p class="lead">覆盖从芯粒探索、轨迹驱动、解析功耗建模、包/周期级仿真、可综合 RTL 生成与验证到物理实现签核 STA 的 44 款 NoC 研究工具，内置交互式生态关联图、多维筛选与 4 项并排对比。</p>
+        </div>
+        <div class="export-actions">
+          <button class="primary" id="save" type="button">↓ 导出 HTML</button>
+          <button id="csv" type="button">↓ 导出 CSV</button>
+        </div>
+      </div>
+
+      <section class="graph-panel" id="graph-section" aria-label="工具生态关系图">
+        <div class="graph-head">
+          <div>
+            <h2 class="graph-title">工具生态关系图（按研究栈分层）</h2>
+            <p class="graph-sub">悬停或点击任意工具节点高亮其上下游集成、数据流、仿真验证与同级替代关系；点击节点可跳转至下方详情卡片。</p>
+          </div>
+          <div class="edge-filters" id="edge-filters" role="group" aria-label="关系类型筛选">
+            <button type="button" class="edge-pill is-active" data-edge="all">全部关系</button>
+            <button type="button" class="edge-pill" data-edge="integrates"><i class="edge-swatch edge-swatch--integrates"></i>集成 / 编排</button>
+            <button type="button" class="edge-pill" data-edge="feeds"><i class="edge-swatch edge-swatch--feeds"></i>输入 / 前端 / 流向</button>
+            <button type="button" class="edge-pill" data-edge="simulates"><i class="edge-swatch edge-swatch--simulates"></i>仿真 / 验证</button>
+            <button type="button" class="edge-pill" data-edge="peer"><i class="edge-swatch edge-swatch--peer"></i>同级对照</button>
+          </div>
+        </div>
+        <div class="graph-scroll">
+          <svg id="rel-svg" viewBox="0 0 1170 570" role="img" aria-label="NoC 研究工具上下游关联关系图"></svg>
+        </div>
+        <div class="graph-inspector" id="graph-inspector">
+          <div class="inspector-main">点击图谱中任意工具节点（或卡片上的“关联图”按钮），查看其精确依赖、上下游数据流与同级替代工具。</div>
+        </div>
+      </section>
+
+      <div class="control-panel">
+        <input type="search" id="q" placeholder="搜索工具、技术、机构或论文，如 VC、Chiplet、AMD、AXI、STA..." aria-label="搜索工具" />
+        <div id="filters"></div>
+        <div class="preset-bar">
+          <div class="preset-buttons">
+            <button id="reset" type="button">重置筛选</button>
+            <button id="cpu" type="button">开源 + CPU + 开放流程</button>
+            <button id="chiplet" type="button">Chiplet / 异构互连</button>
+            <button id="sta" type="button">STA 时序分析</button>
+            <button id="clear" type="button">清空对比</button>
+          </div>
+          <div id="count" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <details class="scope-box">
+        <summary>调研口径、核验说明与证据边界</summary>
+        <ul>
+          <li><strong>归类与精度：</strong>每款工具按核心用途归类；“离散事件”描述时间推进机制，“周期级”描述建模精度，二者可同时成立。</li>
+          <li><strong>许可核验更新：</strong>已核验 <code>ProNoC</code>（Solderpad SHL-2.1 开源）、<code>DSENT</code> 与 <code>CONNECT</code>（学术/非商用许可，非 MIT 开源）、<code>OpenPiton</code>（BSD-3-Clause 为主）及 <code>FlooNoC</code>（硬件 SHL-0.51 / 软件 Apache-2.0），并补充 <code>RapidChiplet</code>、<code>Netrace</code>、<code>ORION 3.0</code>、<code>OpenSMART</code>、<code>ESP</code>、<code>Slang</code>、<code>sv2v</code> 七款关键生态工具。</li>
+          <li><strong>硬件与流程：</strong><code>CPU</code> 表示常规工作站即可运行；<code>条件式</code> 表示轨迹采集或硬件校准可能需要 GPU；“开放流程”指所列核心步骤可用开源工具完成（第三方 IP、工艺库与 PDK 另计）。</li>
+          <li><strong>数据边界：</strong>整理自公开仓库与论文文档，未逐项实测或核查完整引用量；外部链接需联网访问；“导出 HTML”保存完整图谱，“导出 CSV”仅导出当前筛选结果。</li>
+        </ul>
+      </details>
+
+      <section id="compare" hidden></section>
+      <div id="list"></div>
+
+      <hr class="rule" />
+      <p class="signature">初稿撰写：GPT-6.3 Astra（2026/12/16）</p>
+      <p class="signature">润色、核验与可视化：Gemini 4 Neon（2026/12/16）</p>
+      <p class="signature">最后更新：2026/12/16</p>
+    </main>
+
+    <script>
+      const rows = [
+        ["BookSim 2.0", "周期级", "周期步进", "开源", "CPU", "开放", "论文 集成", "BSD 类 · C++", "专注路由、虚拟通道（VC）、缓冲与仲裁的饱和吞吐实验；引入真实程序反馈需外接轨迹（如 Netrace）或全系统模型。", "ISPASS 2013；GPGPU-Sim 与 RapidChiplet 集成其模型", "booksim/booksim2", "gpgpu-sim/gpgpu-sim_distribution"],
+        ["gem5 Garnet 3.0", "周期级", "离散事件", "开源", "CPU", "开放", "论文 企业 集成", "BSD 为主 · C++ / Python", "HeteroGarnet 支持 Chiplet、跨时钟域、SerDes、VC 与缓存一致性，但全系统配置复杂度较高。", "DAC 2020；Router.cc 含 AMD 贡献记录", "https://www.gem5.org/documentation/general_docs/ruby/heterogarnet/", "gem5/gem5/blob/stable/src/mem/ruby/network/garnet/Router.cc"],
+        ["Noxim", "周期级", "离散事件", "开源", "CPU", "开放", "论文", "GPL · SystemC", "面向无线 NoC、功耗估算、路由策略与批量参数探索；能耗参数需结合目标工艺校准。", "DATE 2016、CCNC 2016", "davidepatti/noxim", "https://doi.org/10.1109/CCNC.2016.7444860"],
+        ["SST Merlin", "包与事务", "离散事件", "开源", "CPU", "开放", "机构 集成", "BSD 类 · C++ / Python", "支持大规模并行互连拓扑与 VC 建模；hr_router 含本地时钟模型，片上微架构流水线需自行核对。", "Sandia 国家实验室；SST Elements", "sstsimulator/sst-elements/tree/master/src/sst/elements/merlin"],
+        ["gem5 Simple Network", "包与事务", "离散事件", "开源", "CPU", "开放", "集成", "BSD 为主 · C++", "逐跳传输 Ruby 一致性消息，计入链路带宽与缓冲约束，但抽象了路由器内部微架构。", "gem5 Ruby 集成", "https://www.gem5.org/documentation/general_docs/ruby/interconnection-network/"],
+        ["RapidChiplet", "分析级", "解析估算", "开源", "CPU", "开放", "论文 集成", "MIT · Python / C++", "面向 2.5D 芯粒间互连（ICI）的快速设计空间探索框架；以高层次时延/吞吐代理提速数个量级，并可调用 BookSim 2.0 精确验证。", "ETH Zurich SPCL；arXiv / DAC 相关工作", "spcl/rapidchiplet"],
+        ["Netrace", "分析级", "轨迹驱动", "开源", "CPU", "开放", "论文 集成", "BSD 类 · C", "含消息间因果依赖的片上网络数据包轨迹库（提取自全系统 PARSEC 运行），用于替代失真的开环合成流量驱动 BookSim 与 Chiplet 仿真器。", "UT Austin；广泛接入 BookSim 与芯粒仿真器", "https://www.cs.utexas.edu/~netrace/"],
+        ["ORION 3.0", "分析级", "解析估算", "受限", "CPU", "开放", "论文 集成", "学术/BSD 类 · C", "经典的片上路由器动态/漏电功耗与硅面积解析模型，常作为 DSENT 的前代对照或接入周期级仿真器进行能效权衡。", "UCSD / Princeton；NoC 功耗面积基准模型", "https://vlsicad.ucsd.edu/ORION3/"],
+        ["DSENT", "分析级", "解析估算", "受限", "CPU", "开放", "论文 集成", "学术/非商用（CC BY-NC-SA）· C++", "依据缓冲、交叉开关与电/光链路活动快速估算 NoC 面积与功耗，需结合目标工艺校准；注意 MIT 原始发布多采用非商用学术条款。", "NOCS 2012；gem5 HeteroGarnet 集成", "gem5/gem5/tree/stable/ext/dsent", "https://www.gem5.org/documentation/general_docs/ruby/heterogarnet/"],
+        ["ASTRA-sim", "分析级", "离散事件", "开源", "CPU", "开放", "企业 集成", "MIT 核心 · C++", "面向 AI 集合通信与计算重叠建模（此处按解析后端归类，ns-3 / Garnet 等外部网络后端单独授权）。", "Meta、Georgia Tech；Chakra 轨迹生态", "astra-sim/astra-sim", "astra-sim/astra-sim/blob/master/LICENSE"],
+        ["Timeloop", "分析级", "解析估算", "开源", "CPU", "开放", "论文 企业", "BSD 类 · C++", "用于 AI 张量映射、数据重用与数据搬运开销探索，不包含逐周期网络争用建模。", "NVIDIA Research；ISPASS 2019", "NVlabs/timeloop"],
+        ["Accelergy", "分析级", "解析估算", "开源", "CPU", "开放", "论文 集成", "Python", "依据组件动作计数估算架构级能耗，需搭配插件与目标工艺参数表。", "ICCAD 2019；与 Timeloop 联动", "Accelergy-Project/accelergy"],
+        ["ns-3", "包与事务", "离散事件", "开源", "CPU", "开放", "集成", "GPL · C++", "成熟的分组交换、队列与拥塞控制实验平台；用于片上虫孔交换需自行扩展路由器模型。", "ASTRA-sim 网络后端之一", "https://www.nsnam.org/", "astra-sim/astra-network-ns3"],
+        ["OMNeT++", "包与事务", "离散事件", "受限", "CPU", "受限", "论文", "学术/商业许可 · C++", "模块化离散事件消息网络框架；复用早期 NoC 模型（如 HNOCS）时需核对版本兼容性。", "HNOCS 异构 NoC 研究", "https://omnetpp.org/"],
+        ["SystemC / TLM", "包与事务", "离散事件", "开源", "CPU", "开放", "标准 集成", "Apache-2.0 · C++", "支持事务级（TLM）与周期精确建模的标准框架，需自行搭建网络组件库。", "IEEE 1666 标准；Noxim 底层", "accellera-official/systemc"],
+        ["GPGPU-Sim", "周期级", "周期步进", "开源", "条件式", "需核实", "论文 集成", "分组件许可 · C++", "用于研究 GPU 存储层次与片上互连反馈；已有兼容输入可在 CPU 仿真，硬件校准常需 GPU。", "ISPASS 2009；内置 BookSim 衍生互连", "gpgpu-sim/gpgpu-sim_distribution"],
+        ["Accel-Sim", "周期级", "周期步进", "开源", "条件式", "需核实", "论文 集成", "分组件许可 · C++", "回放 GPU SASS 指令轨迹以评估架构与互连性能；自行采集轨迹通常依赖 NVIDIA GPU。", "ISCA 2020；基于 GPGPU-Sim", "accel-sim/accel-sim-framework"],
+        ["Sniper", "包与事务", "混合模型", "受限", "CPU", "受限", "论文", "C++ / Pin", "基于区间仿真高效评估多核与内存系统；细粒度路由器仲裁需扩展模型。", "SC 2011", "https://snipersim.org/"],
+        ["ProNoC", "RTL 级", "引擎决定", "开源", "CPU", "开放", "论文 集成", "SHL-2.1 (Apache-2.0 硬件扩展) · SystemVerilog", "可综合虫孔路由、SMART 单周期多跳旁路、VC、轨迹注入与合成流量平台；原生支持 Verilator。", "2017 平台论文、NOCS 2021", "amonemi/ProNoC"],
+        ["OpenSMART", "RTL 级", "引擎决定", "开源", "CPU", "开放", "论文", "MIT · Bluespec / Chisel", "专注超低时延单周期多跳旁路（SMART）架构的可综合 NoC 生成器，常作为低时延 RTL 基线与 ProNoC 对照。", "MIT / Georgia Tech；SMART NoC 开源实现", "rishucoding/OpenSMART"],
+        ["Constellation", "RTL 级", "引擎决定", "开源", "CPU", "开放", "论文 集成 资助", "BSD-3-Clause · Chisel", "可综合任意拓扑生成器与路由表验证，原生支持 AXI4 与 TileLink（需匹配 Chipyard 版本）。", "NoCArc 2022；Berkeley SLICE 资助", "ucb-bar/constellation", "https://ieeexplore.ieee.org/abstract/document/9911299/"],
+        ["FlooNoC", "RTL 级", "引擎决定", "开源", "CPU", "商业", "论文", "SHL-0.51 (硬件) / Apache-2.0 (软件) · SystemVerilog", "面向高带宽宽通道 AXI4 的可综合 NoC；官方仿真脚本默认依赖 QuestaSim 或 VCS，开源综合需借助 Slang 等现代 SV 前端。", "IEEE TVLSI 2025；PULP Platform", "pulp-platform/FlooNoC", "pulp-platform/FlooNoC/blob/main/Makefile"],
+        ["OpenPiton", "RTL 级", "引擎决定", "开源", "CPU", "开放", "论文", "BSD-3-Clause 为主 · Verilog", "开源多核 Mesh、目录缓存一致性与完整 SoC 框架，支持 Verilator / Icarus Verilog 仿真与 FPGA 原型。", "Princeton；ASPLOS 2016", "PrincetonUniversity/openpiton"],
+        ["ESP", "RTL 级", "引擎决定", "开源", "CPU", "开放", "论文 集成", "Apache-2.0 · SystemVerilog / SystemC", "哥伦比亚大学开源异构瓦片式 SoC 平台，内置多平面一致性/非一致性分组交换 NoC，集成 RISC-V 核、加速器与 FPGA 原型流程。", "Columbia SLD；ASPLOS / DAC / IEEE Micro", "sld-columbia/esp", "https://www.esp.cs.columbia.edu/"],
+        ["CONNECT", "RTL 级", "引擎决定", "受限", "CPU", "需核实", "论文", "学术/非商用 · Bluespec / Verilog", "面向 FPGA 优化的可综合网络生成器；已有 RTL 可软件仿真，在线生成服务可用性与学术授权条款需复核。", "CMU；FPGA 2012", "https://users.ece.cmu.edu/~mpapamic/connect/"],
+        ["Chipyard", "RTL 级", "引擎决定", "开源", "CPU", "开放", "论文 集成", "分组件许可 · Chisel", "统一集成 RISC-V 核心、缓存与可综合互连（如 Constellation），衔接 Verilator 仿真与 FireSim FPGA 加速。", "IEEE Micro 2020；集成 Constellation", "ucb-bar/chipyard"],
+        ["Verilator", "RTL 级", "编译仿真", "开源", "CPU", "开放", "集成", "LGPL / Artistic · C++", "将 SystemVerilog 编译为高速 C++ 模型；涉及四态逻辑或高级验证语法时需确认支持度。", "ProNoC、Chipyard 与 OpenPiton 常用引擎", "https://verilator.org/guide/latest/overview.html", "amonemi/ProNoC"],
+        ["Icarus Verilog", "RTL 级", "离散事件", "开源", "CPU", "开放", "集成", "GPL · Verilog", "轻量级 Verilog 仿真器，适合小型路由器功能验证；复杂 SystemVerilog 可先经 sv2v 降级。", "支持 cocotb 与 OpenPiton", "steveicarus/iverilog"],
+        ["GHDL", "RTL 级", "离散事件", "开源", "CPU", "开放", "集成", "GPL · VHDL", "用于 VHDL 握手协议与断言验证；混合语言设计需配合对应前端。", "支持 cocotb 联动", "ghdl/ghdl"],
+        ["cocotb", "RTL 级", "引擎决定", "开源", "CPU", "开放", "集成", "BSD · Python", "基于 Python 编写多端口激励注入与计分板检查，需搭配底层 HDL 仿真引擎运行。", "兼容 Verilator、Icarus、GHDL、QuestaSim 等", "cocotb/cocotb", "https://docs.cocotb.org/en/stable/simulator_support.html"],
+        ["GTKWave", "RTL 级", "离线分析", "开源", "CPU", "开放", "资料", "GPL", "轻量波形查看器，用于分析 VCD / FST 仿真波形，依赖上游仿真输出。", "项目文档", "gtkwave/gtkwave"],
+        ["VCS", "RTL 级", "离散事件", "商业", "CPU", "商业", "产品 集成", "Synopsys", "工业级 RTL/门级仿真与 UVM 验证引擎；时序延迟回标需提供 SDF，翻转活动文件可供 PrimePower 功耗分析。", "FlooNoC 官方脚本支持", "https://www.synopsys.com/verification/simulation/vcs.html", "pulp-platform/FlooNoC/blob/main/Makefile"],
+        ["QuestaSim", "RTL 级", "离散事件", "商业", "CPU", "商业", "产品 集成", "Siemens EDA", "多语言协议验证与波形调试平台，需商业授权及预编译仿真库。", "FlooNoC 官方脚本支持", "https://eda.sw.siemens.com/en-US/ic/questa/", "pulp-platform/FlooNoC/blob/main/Makefile"],
+        ["FireSim", "RTL 级", "硬件加速", "开源", "专用硬件", "受限", "论文 集成", "分组件许可 · Chisel", "面向长程序的周期精确 FPGA 加速仿真，深度集成 Chipyard，依赖特定 FPGA 平台与厂商工具链。", "ISCA 2018；Chipyard 生态", "https://fires.im/"],
+        ["Slang", "实现级", "前端解析", "开源", "CPU", "开放", "集成", "MIT · C++", "高性能完整 IEEE 1800 SystemVerilog 解析与展开库，可作为 yosys-slang 前端将现代 SV 互连 RTL 送入 Yosys 综合。", "Yosys 现代 SV 前端生态", "MikePopoloski/slang", "povik/yosys-slang"],
+        ["sv2v", "实现级", "前端转换", "开源", "CPU", "开放", "集成", "BSD-3-Clause · Haskell", "将可综合 SystemVerilog 转换为 Verilog-2005，常作为开源桥梁将 SV 路由器接入 Yosys 或 Icarus Verilog。", "开源硬件综合桥梁工具", "zachjs/sv2v"],
+        ["Yosys", "实现级", "静态分析", "开源", "CPU", "开放", "集成", "ISC 核心", "开源 RTL 逻辑综合框架，用于综合路由器并对比单元面积；复杂 SystemVerilog 常配合 Slang 或 sv2v 前端。", "OpenROAD / OpenLane 核心组件", "YosysHQ/yosys"],
+        ["OpenSTA", "实现级", "静态分析", "开源", "CPU", "开放", "集成", "GPL · Tcl / C++", "开源 STA 关键路径与时序裕量分析引擎，需工艺库与 SDC 约束（签核适用性视工艺认证而定）。", "OpenROAD 核心时序引擎", "The-OpenROAD-Project/OpenSTA"],
+        ["OpenROAD", "实现级", "静态分析", "开源", "CPU", "开放", "论文 集成", "BSD 类 · Tcl", "全自动开源 RTL-to-GDSII 布局布线、时序与功耗评估流程，内置 Yosys 与 OpenSTA，需配置目标 PDK。", "OpenROAD 研究项目及流程脚本", "The-OpenROAD-Project/OpenROAD", "The-OpenROAD-Project/OpenROAD-flow-scripts"],
+        ["OpenLane 2", "实现级", "静态分析", "开源", "CPU", "开放", "集成", "Apache-2.0 核心", "自动化编排 RTL 到版图的开源芯片流程，串联 Yosys 与 OpenROAD（底层 EDA 工具与 PDK 独立授权）。", "编排 Yosys 与 OpenROAD", "efabless/openlane2"],
+        ["Design Compiler", "实现级", "静态分析", "商业", "CPU", "商业", "产品", "Synopsys", "工业级约束驱动 ASIC 逻辑综合工具，输出门级网表送入 PrimeTime 评估时序，布线寄生需在物理实现阶段评估。", "工业综合产品", "https://www.synopsys.com/implementation-and-signoff.html"],
+        ["Fusion Compiler", "实现级", "静态分析", "商业", "CPU", "商业", "产品", "Synopsys", "一体化逻辑综合至物理实现平台，可准确评估宽链路布线拥塞与时序收敛（需完整工艺文件）。", "工业数字实现产品", "https://www.synopsys.com/implementation-and-signoff.html"],
+        ["PrimeTime", "实现级", "静态分析", "商业", "CPU", "商业", "产品", "Synopsys · Tcl", "工业签核级 STA 工具：基于网表、标准单元库、SDC 与 SPEF 检查关键路径和时序裕量（不生成网络吞吐曲线）。", "工业签核产品", "https://www.synopsys.com/implementation-and-signoff/signoff/primetime.html"],
+        ["PrimePower", "实现级", "离线分析", "商业", "CPU", "商业", "产品", "Synopsys", "工业级动态与静态漏电功耗分析工具，精度依赖仿真翻转活动覆盖度（如 VCS 波形）与工艺库。", "工业功耗签核产品", "https://www.synopsys.com/implementation-and-signoff.html"]
+      ];
+
+      // 5 architectural columns for clean left-to-right ecosystem visualization
+      const graphCols = [
+        { title: "1. 解析 / 轨迹 / 芯粒 DSE", tools: ["RapidChiplet", "Netrace", "ASTRA-sim", "Timeloop", "Accelergy", "ORION 3.0", "DSENT"] },
+        { title: "2. 包级 / 周期级仿真", tools: ["BookSim 2.0", "gem5 Garnet 3.0", "gem5 Simple Network", "Noxim", "SST Merlin", "ns-3", "OMNeT++", "SystemC / TLM", "GPGPU-Sim", "Accel-Sim", "Sniper"] },
+        { title: "3. NoC RTL 与 SoC 平台", tools: ["Constellation", "Chipyard", "FlooNoC", "ProNoC", "OpenSMART", "OpenPiton", "ESP", "CONNECT"] },
+        { title: "4. RTL 仿真与验证", tools: ["Verilator", "Icarus Verilog", "GHDL", "cocotb", "GTKWave", "VCS", "QuestaSim", "FireSim"] },
+        { title: "5. 前端 / 综合 / P&R / 签核", tools: ["Slang", "sv2v", "Yosys", "OpenSTA", "OpenROAD", "OpenLane 2", "Design Compiler", "Fusion Compiler", "PrimeTime", "PrimePower"] }
+      ];
+
+      // Directed / peer relationships: [from, to, type, label]
+      const edges = [
+        ["RapidChiplet", "BookSim 2.0", "integrates", "调用周期级验证"],
+        ["Netrace", "BookSim 2.0", "feeds", "依赖轨迹驱动"],
+        ["Netrace", "gem5 Garnet 3.0", "feeds", "轨迹负载输入"],
+        ["GPGPU-Sim", "BookSim 2.0", "integrates", "内置衍生互连模型"],
+        ["Accel-Sim", "GPGPU-Sim", "integrates", "基于其架构仿真"],
+        ["ASTRA-sim", "ns-3", "integrates", "可选网络后端"],
+        ["ASTRA-sim", "gem5 Garnet 3.0", "integrates", "片上互连后端"],
+        ["Timeloop", "Accelergy", "integrates", "联合能耗估算"],
+        ["gem5 Garnet 3.0", "DSENT", "integrates", "内置面积/功耗模型"],
+        ["gem5 Garnet 3.0", "ORION 3.0", "integrates", "功耗/面积估算"],
+        ["Noxim", "SystemC / TLM", "integrates", "基于 SystemC 构建"],
+        ["Chipyard", "Constellation", "integrates", "集成可综合 NoC"],
+        ["Chipyard", "FireSim", "integrates", "FPGA 加速仿真流"],
+        ["ProNoC", "Verilator", "simulates", "开源 RTL 仿真"],
+        ["Chipyard", "Verilator", "simulates", "开源 RTL 仿真"],
+        ["OpenPiton", "Verilator", "simulates", "开源 RTL 仿真"],
+        ["OpenPiton", "Icarus Verilog", "simulates", "Verilog 仿真"],
+        ["FlooNoC", "VCS", "simulates", "官方商业仿真脚本"],
+        ["FlooNoC", "QuestaSim", "simulates", "官方商业仿真脚本"],
+        ["cocotb", "Verilator", "simulates", "Python 验证驱动"],
+        ["cocotb", "Icarus Verilog", "simulates", "Python 验证驱动"],
+        ["cocotb", "GHDL", "simulates", "VHDL 验证驱动"],
+        ["cocotb", "QuestaSim", "simulates", "商业引擎驱动"],
+        ["Verilator", "GTKWave", "feeds", "输出 VCD/FST 波形"],
+        ["Icarus Verilog", "GTKWave", "feeds", "输出 VCD 波形"],
+        ["GHDL", "GTKWave", "feeds", "输出 FST 波形"],
+        ["FlooNoC", "Slang", "feeds", "现代 SV 语法解析"],
+        ["Slang", "Yosys", "feeds", "yosys-slang SV 前端"],
+        ["sv2v", "Yosys", "feeds", "SV 降级 Verilog 输入"],
+        ["sv2v", "Icarus Verilog", "feeds", "SV 降级 Verilog 仿真"],
+        ["OpenROAD", "Yosys", "integrates", "逻辑综合阶段"],
+        ["OpenROAD", "OpenSTA", "integrates", "内置时序分析引擎"],
+        ["OpenLane 2", "Yosys", "integrates", "编排逻辑综合"],
+        ["OpenLane 2", "OpenROAD", "integrates", "编排布局布线"],
+        ["Design Compiler", "PrimeTime", "feeds", "网表送入签核 STA"],
+        ["Fusion Compiler", "PrimeTime", "feeds", "物理实现送入签核 STA"],
+        ["Fusion Compiler", "PrimePower", "feeds", "物理实现送入功耗签核"],
+        ["VCS", "PrimePower", "feeds", "翻转活动驱动功耗分析"],
+        ["gem5 Garnet 3.0", "gem5 Simple Network", "peer", "精细 vs 抽象 Ruby 网络"],
+        ["DSENT", "ORION 3.0", "peer", "解析功耗/面积对照"],
+        ["OpenSMART", "ProNoC", "peer", "SMART 单周期多跳对照"],
+        ["Chipyard", "ESP", "peer", "开源异构 SoC 平台对照"],
+        ["Chipyard", "OpenPiton", "peer", "开源多核 SoC 平台对照"],
+        ["OpenSTA", "PrimeTime", "peer", "开源 vs 商业 STA"],
+        ["Yosys", "Design Compiler", "peer", "开源 vs 商业逻辑综合"],
+        ["OpenROAD", "Fusion Compiler", "peer", "开源 vs 商业 RTL-to-GDS"]
+      ];
+
+      const names = ["工具", "层级", "时间或方法", "源码许可", "硬件", "软件流程", "证据", "技术栈与许可", "用途与边界", "采用线索", "项目与资料"];
+      const el = (id) => document.getElementById(id);
+      const sel = new Set();
+      const parts = (r, i) => (i === 6 ? r[i].split(" ") : [r[i]]);
+      const url = (u) => (u.startsWith("https:") ? u : "https://github.com/" + u);
+      const rowIndexByName = new Map(rows.map((r, i) => [r[0], i]));
+      let filtered = [];
+      let activeNode = null;
+      let hoverNode = null;
+      let edgeFilter = "all";
+
+      const clean = "<!doctype html>" + document.documentElement.outerHTML;
+
+      for (let i = 1; i <= 6; i++) {
+        const opts = [...new Set(rows.flatMap((r) => parts(r, i)))];
+        el("filters").insertAdjacentHTML(
+          "beforeend",
+          "<label>" + names[i] + '<select id="f' + i + '"><option value="">全部</option>' + opts.map((x) => "<option>" + x + "</option>").join("") + "</select></label>"
+        );
+      }
+
+      function sources(r) {
+        return r
+          .slice(10)
+          .map((u, j) => '<a target="_blank" rel="noopener" href="' + url(u) + '">' + (j ? "补充资料" : "项目资料") + " ↗</a>")
+          .join("");
+      }
+
+      // Build relationship index
+      const relMap = new Map();
+      rows.forEach((r) => relMap.set(r[0], []));
+      edges.forEach((e, idx) => {
+        if (relMap.has(e[0])) relMap.get(e[0]).push({ idx, other: e[1], dir: e[2] === "peer" ? "↔" : "→", type: e[2], label: e[3] });
+        if (relMap.has(e[1])) relMap.get(e[1]).push({ idx, other: e[0], dir: e[2] === "peer" ? "↔" : "←", type: e[2], label: e[3] });
+      });
+
+      // Compute SVG coordinates
+      const nodePos = new Map();
+      const colW = 200, colGap = 20, padX = 16, startY = 44, nodeH = 34, nodeGap = 11;
+      graphCols.forEach((col, cIdx) => {
+        const x = padX + cIdx * (colW + colGap);
+        col.tools.forEach((name, rIdx) => {
+          const y = startY + rIdx * (nodeH + nodeGap);
+          nodePos.set(name, { x, y, w: colW, h: nodeH, cx: x + colW / 2, cy: y + nodeH / 2, col: cIdx });
+        });
+      });
+
+      function buildGraph() {
+        const svgNS = "http://www.w3.org/2000/svg";
+        const svg = el("rel-svg");
+        svg.innerHTML = "";
+
+        const defs = document.createElementNS(svgNS, "defs");
+        [
+          ["integrates", "#8d2646"],
+          ["feeds", "#1d5d66"],
+          ["simulates", "#b35c1e"]
+        ].forEach(([type, color]) => {
+          const mk = document.createElementNS(svgNS, "marker");
+          mk.setAttribute("id", "arr-" + type);
+          mk.setAttribute("viewBox", "0 0 8 8");
+          mk.setAttribute("refX", "7");
+          mk.setAttribute("refY", "4");
+          mk.setAttribute("markerWidth", "6");
+          mk.setAttribute("markerHeight", "6");
+          mk.setAttribute("orient", "auto");
+          const p = document.createElementNS(svgNS, "path");
+          p.setAttribute("d", "M0,1 L7,4 L0,7 z");
+          p.setAttribute("fill", color);
+          mk.appendChild(p);
+          defs.appendChild(mk);
+        });
+        svg.appendChild(defs);
+
+        // Column backgrounds & headers
+        graphCols.forEach((col, cIdx) => {
+          const x = padX + cIdx * (colW + colGap);
+          const bg = document.createElementNS(svgNS, "rect");
+          bg.setAttribute("x", x - 5);
+          bg.setAttribute("y", 10);
+          bg.setAttribute("width", colW + 10);
+          bg.setAttribute("height", 548);
+          bg.setAttribute("rx", 10);
+          bg.setAttribute("fill", cIdx % 2 === 0 ? "#faf7f1" : "#f6f2ea");
+          svg.appendChild(bg);
+
+          const hdr = document.createElementNS(svgNS, "text");
+          hdr.setAttribute("x", x + 6);
+          hdr.setAttribute("y", 30);
+          hdr.setAttribute("class", "g-col-hdr");
+          hdr.textContent = col.title;
+          svg.appendChild(hdr);
+        });
+
+        // Edge layer
+        const edgeLayer = document.createElementNS(svgNS, "g");
+        edgeLayer.setAttribute("id", "g-edges");
+        edges.forEach((e, idx) => {
+          const a = nodePos.get(e[0]);
+          const b = nodePos.get(e[1]);
+          if (!a || !b) return;
+          let d;
+          if (a.col === b.col) {
+            const sideX = a.x + a.w + 6;
+            const curve = 18 + Math.min(44, Math.abs(b.cy - a.cy) * 0.12);
+            d = `M ${a.x + a.w} ${a.cy} C ${sideX + curve} ${a.cy}, ${sideX + curve} ${b.cy}, ${b.x + b.w} ${b.cy}`;
+          } else {
+            const leftToRight = a.col < b.col;
+            const x1 = leftToRight ? a.x + a.w : a.x;
+            const x2 = leftToRight ? b.x : b.x + b.w;
+            const dx = (x2 - x1) * 0.45;
+            d = `M ${x1} ${a.cy} C ${x1 + dx} ${a.cy}, ${x2 - dx} ${b.cy}, ${x2} ${b.cy}`;
+          }
+          const path = document.createElementNS(svgNS, "path");
+          path.setAttribute("d", d);
+          path.setAttribute("class", "g-edge g-edge--" + e[2]);
+          path.setAttribute("data-idx", idx);
+          path.setAttribute("data-type", e[2]);
+          path.setAttribute("data-from", e[0]);
+          path.setAttribute("data-to", e[1]);
+          if (e[2] !== "peer") path.setAttribute("marker-end", "url(#arr-" + e[2] + ")");
+          edgeLayer.appendChild(path);
+        });
+        svg.appendChild(edgeLayer);
+
+        // Node layer
+        const nodeLayer = document.createElementNS(svgNS, "g");
+        nodeLayer.setAttribute("id", "g-nodes");
+        nodePos.forEach((pos, name) => {
+          const g = document.createElementNS(svgNS, "g");
+          g.setAttribute("class", "g-node");
+          g.setAttribute("data-name", name);
+          g.setAttribute("tabindex", "0");
+          g.setAttribute("role", "button");
+          g.setAttribute("aria-label", name);
+
+          const rect = document.createElementNS(svgNS, "rect");
+          rect.setAttribute("x", pos.x);
+          rect.setAttribute("y", pos.y);
+          rect.setAttribute("width", pos.w);
+          rect.setAttribute("height", pos.h);
+          g.appendChild(rect);
+
+          const txt = document.createElementNS(svgNS, "text");
+          txt.setAttribute("x", pos.x + 11);
+          txt.setAttribute("y", pos.y + 21);
+          txt.textContent = name;
+          g.appendChild(txt);
+
+          const relCount = (relMap.get(name) || []).length;
+          if (relCount > 0) {
+            const cnt = document.createElementNS(svgNS, "text");
+            cnt.setAttribute("x", pos.x + pos.w - 10);
+            cnt.setAttribute("y", pos.y + 21);
+            cnt.setAttribute("text-anchor", "end");
+            cnt.setAttribute("style", "font-size:10px;fill:#8a8074;font-weight:600");
+            cnt.textContent = relCount;
+            g.appendChild(cnt);
+          }
+
+          g.addEventListener("mouseenter", () => { hoverNode = name; updateGraphState(); });
+          g.addEventListener("mouseleave", () => { hoverNode = null; updateGraphState(); });
+          g.addEventListener("click", () => {
+            activeNode = activeNode === name ? null : name;
+            updateGraphState();
+          });
+          g.addEventListener("keydown", (ev) => {
+            if (ev.key === "Enter" || ev.key === " ") {
+              ev.preventDefault();
+              activeNode = activeNode === name ? null : name;
+              updateGraphState();
+            }
+          });
+          nodeLayer.appendChild(g);
+        });
+        svg.appendChild(nodeLayer);
+      }
+
+      function jumpToCard(name) {
+        const idx = rowIndexByName.get(name);
+        if (idx === undefined) return;
+        let card = el("tool-card-" + idx);
+        if (!card) {
+          reset();
+          card = el("tool-card-" + idx);
+        }
+        if (!card) return;
+        card.scrollIntoView({ behavior: "smooth", block: "center" });
+        card.classList.add("is-flash");
+        setTimeout(() => card.classList.remove("is-flash"), 1400);
+      }
+
+      function focusInGraph(name) {
+        activeNode = name;
+        updateGraphState();
+        el("graph-section").scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      function updateGraphState() {
+        const focus = hoverNode || activeNode;
+        const filteredSet = new Set(filtered.map((r) => r[0]));
+        const neighbors = new Set();
+
+        document.querySelectorAll("#g-edges .g-edge").forEach((p) => {
+          const type = p.dataset.type;
+          const hidden = edgeFilter !== "all" && type !== edgeFilter;
+          p.classList.toggle("is-hidden", hidden);
+          const connected = focus && !hidden && (p.dataset.from === focus || p.dataset.to === focus);
+          if (connected) {
+            neighbors.add(p.dataset.from);
+            neighbors.add(p.dataset.to);
+          }
+          p.classList.toggle("is-active", Boolean(connected));
+          p.classList.toggle("is-dim", Boolean(focus && !connected));
+        });
+
+        document.querySelectorAll("#g-nodes .g-node").forEach((g) => {
+          const name = g.dataset.name;
+          g.classList.toggle("is-filtered-out", !filteredSet.has(name));
+          g.classList.toggle("is-selected", name === focus);
+          g.classList.toggle("is-neighbor", Boolean(focus && name !== focus && neighbors.has(name)));
+          g.classList.toggle("is-dim", Boolean(focus && name !== focus && !neighbors.has(name)));
+        });
+
+        const insp = el("graph-inspector");
+        if (!focus) {
+          insp.innerHTML = '<div class="inspector-main">点击图谱中任意工具节点（或卡片上的“关联图”按钮），查看其精确依赖、上下游数据流与同级替代工具。</div>';
+          return;
+        }
+        const rels = (relMap.get(focus) || []).filter((x) => edgeFilter === "all" || x.type === edgeFilter);
+        const row = rows[rowIndexByName.get(focus)];
+        insp.innerHTML =
+          '<div class="inspector-main"><strong>' + focus + "</strong> · " + row[1] + " · " + row[7] +
+          '<div class="inspector-rel-list">' +
+          (rels.length
+            ? rels.map((x) => '<button type="button" class="rel-chip rel-chip--' + x.type + '" data-focus="' + x.other + '">' + x.dir + " " + x.other + "（" + x.label + "）</button>").join("")
+            : "<span>当前关系筛选下暂无直接连线。</span>") +
+          "</div></div>" +
+          '<div class="export-actions">' +
+          '<button type="button" id="insp-jump">定位卡片 ↓</button>' +
+          (activeNode ? '<button type="button" id="insp-clear">取消固定</button>' : "") +
+          "</div>";
+
+        insp.querySelectorAll("[data-focus]").forEach((btn) => {
+          btn.onclick = () => {
+            activeNode = btn.dataset.focus;
+            hoverNode = null;
+            updateGraphState();
+          };
+        });
+        if (el("insp-jump")) el("insp-jump").onclick = () => jumpToCard(focus);
+        if (el("insp-clear")) el("insp-clear").onclick = () => { activeNode = null; updateGraphState(); };
+      }
+
+      el("edge-filters").onclick = (e) => {
+        const btn = e.target.closest("button[data-edge]");
+        if (!btn) return;
+        edgeFilter = btn.dataset.edge;
+        el("edge-filters").querySelectorAll("button").forEach((b) => b.classList.toggle("is-active", b === btn));
+        updateGraphState();
+      };
+
+      function draw() {
+        const words = el("q").value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+        filtered = rows.filter(
+          (r) =>
+            words.every((w) => (w === "sta" ? r[8].toLowerCase().includes("sta") : r.slice(0, 10).join(" ").toLowerCase().includes(w))) &&
+            [1, 2, 3, 4, 5, 6].every((i) => !el("f" + i).value || parts(r, i).includes(el("f" + i).value))
+        );
+
+        el("count").textContent = "显示 " + filtered.length + " / " + rows.length + " 项 · 已选 " + sel.size + " / 4 项对比";
+        el("list").innerHTML =
+          filtered
+            .map((r) => {
+              const idx = rows.indexOf(r);
+              const checked = sel.has(r);
+              const disabled = !checked && sel.size === 4;
+              const tags = r
+                .slice(1, 6)
+                .map((x, i) => '<span class="tag' + (i === 0 ? " tag-layer" : "") + '">' + x + (i === 4 ? "流程" : "") + "</span>")
+                .join("");
+              const rels = relMap.get(r[0]) || [];
+              const relHtml = rels.length
+                ? '<div class="tool-rels"><span>关联：</span>' +
+                  rels.slice(0, 5).map((x) => '<button type="button" class="rel-chip rel-chip--' + x.type + '" data-card-rel="' + x.other + '">' + x.dir + " " + x.other + "</button>").join("") +
+                  (rels.length > 5 ? "<span>+" + (rels.length - 5) + "</span>" : "") +
+                  "</div>"
+                : "";
+              return (
+                '<article id="tool-card-' + idx + '" class="tool-card' + (checked ? " is-selected" : "") + '">' +
+                '<div class="tool-head"><h3 class="tool-name">' + r[0] + "</h3>" +
+                '<div class="tool-head-actions">' +
+                (rels.length ? '<button type="button" class="graph-jump-btn" data-graph-focus="' + r[0] + '">关联图 (' + rels.length + ")</button>" : "") +
+                '<label class="compare-check"><input type="checkbox" value="' + idx + '" ' + (checked ? "checked" : disabled ? "disabled" : "") + ">对比</label>" +
+                "</div></div>" +
+                '<div class="tag-row">' + tags + "</div>" +
+                '<p class="tool-desc">' + r[8] + "</p>" +
+                '<p class="tool-meta">' + r[7] + " · " + r[6] + " · " + r[9] + "</p>" +
+                relHtml +
+                '<div class="tool-links">' + sources(r) + "</div>" +
+                "</article>"
+              );
+            })
+            .join("") || '<div class="empty-state">没有匹配结果，请调整筛选条件。</div>';
+
+        el("compare").hidden = !sel.size;
+        el("compare").innerHTML = sel.size
+          ? "<h2>并排对比（" + sel.size + " 项）</h2><table>" +
+            names.map((n, i) => "<tr><th>" + n + "</th>" + [...sel].map((r) => "<td>" + (i === 10 ? sources(r) : r[i]) + "</td>").join("") + "</tr>").join("") +
+            "</table>"
+          : "";
+
+        updateGraphState();
+      }
+
+      el("list").onchange = (e) => {
+        if (!e.target.matches('input[type="checkbox"]')) return;
+        const r = rows[+e.target.value];
+        e.target.checked ? sel.add(r) : sel.delete(r);
+        draw();
+      };
+      el("list").onclick = (e) => {
+        const gBtn = e.target.closest("[data-graph-focus]");
+        if (gBtn) { focusInGraph(gBtn.dataset.graphFocus); return; }
+        const rBtn = e.target.closest("[data-card-rel]");
+        if (rBtn) { focusInGraph(rBtn.dataset.cardRel); }
+      };
+      el("filters").onchange = el("q").oninput = draw;
+      el("clear").onclick = () => { sel.clear(); draw(); };
+      function reset() {
+        el("q").value = "";
+        document.querySelectorAll("#filters select").forEach((s) => (s.value = ""));
+        draw();
+      }
+      el("reset").onclick = reset;
+      el("cpu").onclick = () => {
+        reset();
+        el("f3").value = "开源";
+        el("f4").value = "CPU";
+        el("f5").value = "开放";
+        draw();
+      };
+      el("chiplet").onclick = () => {
+        reset();
+        el("q").value = "chiplet";
+        draw();
+      };
+      el("sta").onclick = () => {
+        reset();
+        el("q").value = "STA";
+        el("f1").value = "实现级";
+        draw();
+      };
+      function download(name, content, mime) {
+        const a = document.createElement("a");
+        a.download = name;
+        a.href = URL.createObjectURL(new Blob([content], { type: mime }));
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+      }
+      el("save").onclick = () => download("NoC-Atlas.html", clean, "text/html;charset=utf-8");
+      el("csv").onclick = () =>
+        download(
+          "NoC-Atlas.csv",
+          "\ufeff" + [names, ...filtered.map((r) => [...r.slice(0, 10), r.slice(10).map(url).join(" ")])].map((row) => row.map((x) => '"' + x.replaceAll('"', '""') + '"').join(",")).join("\r\n"),
+          "text/csv;charset=utf-8"
+        );
+
+      buildGraph();
+      draw();
+    </script>
+  </body>
+</html>

@@ -137,6 +137,12 @@ window.SiteData = {
         summary: "An interactive primer on AXI4, covering its five channels, handshake and backpressure, bursts, DMA workflows, coherency, NoC ordering, and throughput."
       },
       {
+        title: "A Survey of NoC Research Tools",
+        enPath: "./Articles/for_learning/NoC-Atlas-en.html",
+        cnPath: "./Articles/for_learning/NoC-Atlas.html",
+        summary: "An interactive catalog and relationship map of 44 open-source and commercial NoC & chiplet tools—from DSE and cycle-level simulators to RTL generators, verification engines, and STA/EDA flows."
+      },
+      {
         title: "Conference Deadlines Tracker",
         htmlPath: "./Articles/for_learning/deadlines.html",
         actionLabel: "Open tracker",
